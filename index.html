@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة التفاعلي | محمد المصري - رياضيات الثاني عشر علمي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-main: #f4f6fa;
+            --navy-dark: #0c1d36;
+            --navy-mid: #16325c;
+            --gold: #c99e32;
+            --gold-light: #f3e6c0;
+            --card-bg: #ffffff;
+            --text-main: #10243e;
+            --text-muted: #5a6d85;
+            --border: #dce3ee;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* خلفية منحنيات رياضية متحركة */
+        #mathBg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.35;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px 16px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* الهيدر */
+        header {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+            color: #fff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            margin-bottom: 26px;
+            border-bottom: 4px solid var(--gold);
+            box-shadow: 0 12px 28px rgba(12, 29, 54, 0.16);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .emblem {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--navy-dark);
+            border: 3px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: var(--gold);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-info h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.3;
+        }
+
+        .brand-info p {
+            font-size: 0.92rem;
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(201, 158, 50, 0.45);
+            padding: 8px 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-pill span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--gold-light);
+        }
+
+        .stat-pill strong {
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        /* شبكة الوحدات */
+        .units-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .unit-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--navy-mid);
+            box-shadow: 0 6px 18px rgba(16, 36, 62, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .unit-card:hover {
+            transform: translateY(-4px);
+            border-top-color: var(--gold);
+            box-shadow: 0 12px 24px rgba(16, 36, 62, 0.1);
+        }
+
+        .unit-badge {
+            display: inline-block;
+            background: var(--gold-light);
+            color: var(--navy-dark);
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .unit-card h2 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--navy-dark);
+            margin-bottom: 6px;
+        }
+
+        .unit-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: #e6ecf5;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: auto;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--navy-mid), var(--gold));
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        /* شاشة الدروس */
+        .view-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--navy-dark);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: var(--navy-dark);
+            color: #fff;
+        }
+
+        .lessons-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .lesson-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-right: 5px solid var(--gold);
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .lesson-item:hover {
+            background: #f8fafd;
+            transform: translateX(-4px);
+        }
+
+        .lesson-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--navy-dark);
+        }
+
+        .lesson-meta {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--navy-mid);
+            background: #eef3fa;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* بطاقة السؤال */
+        .quiz-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(16, 36, 62, 0.07);
+        }
+
+        .q-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .q-counter {
+            font-weight: 800;
+            color: var(--navy-mid);
+            font-size: 0.95rem;
+        }
+
+        .q-type {
+            background: var(--gold-light);
+            color: var(--navy-dark);
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 8px;
+        }
+
+        .q-text {
+            font-size: 1.18rem;
+            font-weight: 700;
+            line-height: 1.8;
+            color: var(--navy-dark);
+            margin-bottom: 18px;
+        }
+
+        .q-svg {
+            display: flex;
+            justify-content: center;
+            margin: 16px 0 22px;
+            background: #f8fafd;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f8fafd;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 18px;
+            text-align: right;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--navy-mid);
+            background: #eef3fa;
+        }
+
+        .option-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* صندوق الشرح والسبب التلقائي */
+        .explanation-box {
+            margin-top: 22px;
+            background: #fdfaf2;
+            border: 1px solid var(--gold);
+            border-right: 5px solid var(--gold);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .explanation-box.show {
+            display: block;
+        }
+
+        .explanation-title {
+            font-weight: 800;
+            color: var(--navy-dark);
+            font-size: 1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .explanation-body {
+            font-size: 1.02rem;
+            line-height: 1.8;
+            color: #1e293b;
+        }
+
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            gap: 12px;
+        }
+
+        .btn-nav {
+            background: var(--navy-dark);
+            color: #fff;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: var(--navy-mid);
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* زر واتساب عائم */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 22px;
+            left: 22px;
+            background: #25d366;
+            color: #fff;
+            padding: 11px 18px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.98rem;
+            box-shadow: 0 10px 24px rgba(37, 211, 102, 0.35);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            direction: ltr;
+        }
+
+        .whatsapp-float:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px rgba(37, 211, 102, 0.45);
+        }
+
+        .whatsapp-float svg {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            fill: currentColor;
+        }
+
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="mathBg"></canvas>
+
+<div class="container">
+    <header>
+        <div class="brand">
+            <div class="emblem">MM</div>
+            <div class="brand-info">
+                <h1>حل موضوعي كراسة التمارين مع ذكر السبب</h1>
+                <p>إعداد محمد المصري • رياضيات الثاني عشر علمي (الفصل الأول)</p>
+            </div>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-pill">
+                <span>الإجابات الصحيحة</span>
+                <strong id="scoreDisplay">0</strong>
+            </div>
+        </div>
+    </header>
+
+    <!-- الشاشة الرئيسية: الوحدات -->
+    <section id="unitsView">
+        <div class="units-grid" id="unitsContainer"></div>
+    </section>
+
+    <!-- شاشة الدروس -->
+    <section id="lessonsView" class="hidden">
+        <div class="view-header">
+            <h2 id="currentUnitTitle" style="color: var(--navy-dark); font-weight: 800;"></h2>
+            <button class="btn-back" onclick="showUnits()">→ العودة للوحدات</button>
+        </div>
+        <div class="lessons-list" id="lessonsContainer"></div>
+    </section>
+
+    <!-- شاشة الاختبار -->
+    <section id="quizView" class="hidden">
+        <div class="view-header">
+            <h3 id="currentLessonTitle" style="color: var(--navy-dark); font-weight: 800;"></h3>
+            <button class="btn-back" onclick="backToLessons()">→ العودة للدروس</button>
+        </div>
+
+        <div class="quiz-card">
+            <div class="q-top">
+                <span class="q-counter" id="qCounter">سؤال 1 من 10</span>
+                <span class="q-type" id="qTypeBadge">اختيار من متعدد</span>
+            </div>
+
+            <div class="q-text" id="qText"></div>
+            <div class="q-svg hidden" id="qSvg"></div>
+            <div class="options-grid" id="optionsContainer"></div>
+
+            <!-- الشرح والسبب يظهر تلقائياً بعد الحل فقط -->
+            <div class="explanation-box" id="explanationBox">
+                <div class="explanation-title">📌 السبب والحل التفصيلي:</div>
+                <div class="explanation-body" id="explanationText"></div>
+            </div>
+
+            <div class="nav-controls">
+                <button class="btn-nav" id="prevBtn" onclick="prevQuestion()">السابق</button>
+                <button class="btn-nav" id="nextBtn" onclick="nextQuestion()">التالي</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<a class="whatsapp-float"
+   href="https://wa.me/96599267521?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%A3%D8%B3%D8%AA%D8%A7%D8%B0%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D9%84%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%AD%D9%88%D9%84%20%D8%A8%D9%86%D9%83%20%D8%A7%D9%84%D8%A3%D8%B3%D8%A6%D9%84%D8%A9."
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="تواصل عبر واتساب 99267521">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2C8.268 2 2 8.268 2 16c0 2.77.807 5.353 2.2 7.53L2.76 29.24l5.88-1.54A13.93 13.93 0 0 0 16 30c7.732 0 14-6.268 14-14S23.732 2 16 2zm7.83 19.65c-.33.93-1.91 1.78-2.67 1.89-.71.11-1.61.16-2.59-.16-.6-.19-1.36-.44-2.34-.87-4.12-1.78-6.81-5.93-7.02-6.21-.21-.28-1.68-2.23-1.68-4.26 0-2.03 1.06-3.03 1.44-3.44.38-.41.82-.51 1.1-.51.28 0 .55.01.79.02.25.01.6-.1.94.72.35.84 1.19 2.9 1.3 3.11.1.21.17.46.03.74-.14.28-.21.46-.42.71-.21.25-.44.56-.63.75-.21.21-.43.44-.18.86.24.42 1.09 1.8 2.34 2.91 1.61 1.43 2.97 1.88 3.39 2.09.42.21.66.17.91-.1.25-.28 1.05-1.22 1.33-1.64.28-.42.55-.35.93-.21.38.14 2.41 1.14 2.82 1.34.42.21.69.31.79.48.1.17.1 1-.23 1.93z"/>
+    </svg>
+    <span>99267521</span>
+</a>
+
+<script>
+const CURRICULUM = [
+    {
+        id: "u1",
+        badge: "الوحدة الأولى",
+        title: "النهايات والاتصال",
+        subtitle: "الدروس من 1-1 إلى 1-7",
+        lessons: [
+            {
+                id: "1-1",
+                title: "1-1 النهايات",
+                questions: [
+                    {
+                        id: "1-1-1", type: "tf",
+                        text: "من الرسم البياني المقابل: $\\lim_{x \\to 3^-} f(x) = -2$",
+                        svg: `<svg width="230" height="150" viewBox="0 0 230 150">
+                                <line x1="20" y1="105" x2="215" y2="105" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="65" y1="15" x2="65" y2="140" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="65" y1="35" x2="135" y2="35" stroke="#c99e32" stroke-width="3"/>
+                                <circle cx="135" cy="35" r="4.5" fill="#fff" stroke="#c99e32" stroke-width="2"/>
+                                <circle cx="135" cy="82" r="4.5" fill="#16325c"/>
+                                <line x1="135" y1="125" x2="205" y2="125" stroke="#c99e32" stroke-width="3"/>
+                                <circle cx="135" cy="125" r="4.5" fill="#fff" stroke="#c99e32" stroke-width="2"/>
+                                <text x="50" y="39" font-size="11" fill="#10243e">3</text>
+                                <text x="50" y="86" font-size="11" fill="#10243e">1</text>
+                                <text x="44" y="128" font-size="11" fill="#10243e">-1</text>
+                                <text x="131" y="120" font-size="11" fill="#10243e">3</text>
+                              </svg>`,
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "من الرسم البياني: نهاية الدالة من جهة اليسار $\\lim_{x \\to 3^-} f(x) = 3$ ومن جهة اليمين $\\lim_{x \\to 3^+} f(x) = -1$، لذا العبارة خاطئة."
+                    },
+                    {
+                        id: "1-1-2", type: "tf",
+                        text: "$\\lim_{y \\to 2} \\frac{y^2 + 5y + 6}{y + 2} = 5$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "بالتعويض المباشر: $\\frac{2^2 + 5(2) + 6}{2 + 2} = \\frac{4 + 10 + 6}{4} = \\frac{20}{4} = 5$."
+                    },
+                    {
+                        id: "1-1-3", type: "tf",
+                        text: "$\\lim_{x \\to 0} \\frac{5x^3 + 8x^2}{3x^4 - 16x^2} = 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "بأخذ $x^2$ عاملاً مشتركاً: $\\lim_{x \\to 0} \\frac{x^2(5x + 8)}{x^2(3x^2 - 16)} = \\frac{8}{-16} = -\\frac{1}{2} \\ne 0$."
+                    },
+                    {
+                        id: "1-1-4", type: "tf",
+                        text: "$\\lim_{x \\to 0^-} \\frac{\\sqrt{x^2} - x}{x} = -2$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "عندما $x \\to 0^-$ فإن $\\sqrt{x^2} = |x| = -x$، فتصبح النهاية: $\\lim_{x \\to 0^-} \\frac{-x - x}{x} = \\lim_{x \\to 0^-} \\frac{-2x}{x} = -2$."
+                    },
+                    {
+                        id: "1-1-5", type: "tf",
+                        text: "$\\lim_{x \\to 1^+} (2x - |x| + 2) = 3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "عندما $x \\to 1^+$ فإن $|x| = x$، فتصبح: $\\lim_{x \\to 1^+} (2x - x + 2) = \\lim_{x \\to 1^+} (x + 2) = 1 + 2 = 3$."
+                    },
+                    {
+                        id: "1-1-6", type: "mcq",
+                        text: "الشكل المقابل هو بيان دالة $y = f(x)$، العبارة الصحيحة فيما يلي هي:",
+                        svg: `<svg width="230" height="150" viewBox="0 0 230 150">
+                                <line x1="20" y1="80" x2="215" y2="80" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="115" y1="15" x2="115" y2="140" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="45" y1="80" x2="115" y2="25" stroke="#c99e32" stroke-width="3"/>
+                                <circle cx="115" cy="25" r="4.5" fill="#16325c"/>
+                                <line x1="115" y1="125" x2="195" y2="60" stroke="#c99e32" stroke-width="3"/>
+                                <circle cx="115" cy="125" r="4.5" fill="#fff" stroke="#c99e32" stroke-width="2"/>
+                                <text x="100" y="28" font-size="11" fill="#10243e">4</text>
+                                <text x="95" y="130" font-size="11" fill="#10243e">-3</text>
+                                <text x="38" y="94" font-size="11" fill="#10243e">-4</text>
+                                <text x="165" y="94" font-size="11" fill="#10243e">3</text>
+                              </svg>`,
+                        options: [
+                            "$\\lim_{x \\to 0^-} f(x) = 4$",
+                            "$\\lim_{x \\to 0^-} f(x) = -3$",
+                            "$\\lim_{x \\to 0^+} f(x) = 4$",
+                            "$\\lim_{x \\to 0} f(x) = -3$"
+                        ],
+                        correct: 0,
+                        explanation: "من الرسم البياني: نهاية الدالة من جهة اليسار عند $x = 0$ تساوي $4$."
+                    },
+                    {
+                        id: "1-1-7", type: "mcq",
+                        text: "$\\lim_{x \\to -2} (x^3 + 3x^2 - 2x - 17) =$",
+                        options: ["$17$", "$-17$", "$9$", "$-9$"],
+                        correct: 3,
+                        explanation: "بالتعويض المباشر: $(-2)^3 + 3(-2)^2 - 2(-2) - 17 = -8 + 12 + 4 - 17 = -9$."
+                    },
+                    {
+                        id: "1-1-8", type: "mcq",
+                        text: "$\\lim_{x \\to 1} \\frac{x - 1}{x^2 - 1} =$",
+                        options: ["$1$", "$0$", "$\\frac{1}{2}$", "غير موجودة"],
+                        correct: 2,
+                        explanation: "بالتحليل: $\\lim_{x \\to 1} \\frac{x - 1}{(x - 1)(x + 1)} = \\lim_{x \\to 1} \\frac{1}{x + 1} = \\frac{1}{2}$."
+                    },
+                    {
+                        id: "1-1-9", type: "mcq",
+                        text: "$\\lim_{x \\to 2} \\frac{x^2 - 3x + 2}{2x^2 - 5x + 2} =$",
+                        options: ["$1$", "$0$", "$\\frac{1}{2}$", "$\\frac{1}{3}$"],
+                        correct: 3,
+                        explanation: "بالتحليل: $\\lim_{x \\to 2} \\frac{(x - 2)(x - 1)}{(x - 2)(2x - 1)} = \\frac{2 - 1}{4 - 1} = \\frac{1}{3}$."
+                    },
+                    {
+                        id: "1-1-10", type: "mcq",
+                        text: "$\\lim_{x \\to 1} \\frac{\\sqrt{x} - 1}{x - 1} =$",
+                        options: ["$-1$", "$1$", "$\\frac{1}{2}$", "$0$"],
+                        correct: 2,
+                        explanation: "بتحليل المقام فرق بين مربعين: $\\lim_{x \\to 1} \\frac{\\sqrt{x} - 1}{(\\sqrt{x} - 1)(\\sqrt{x} + 1)} = \\lim_{x \\to 1} \\frac{1}{\\sqrt{x} + 1} = \\frac{1}{2}$."
+                    },
+                    {
+                        id: "1-1-11", type: "mcq",
+                        text: "$\\lim_{x \\to 2^+} \\frac{|x - 2|}{x^2 - 4} =$",
+                        options: ["$\\frac{1}{2}$", "$-\\frac{1}{2}$", "$\\frac{1}{4}$", "$-\\frac{1}{4}$"],
+                        correct: 2,
+                        explanation: "عندما $x \\to 2^+$ فإن $|x - 2| = x - 2$، إذن $\\lim_{x \\to 2^+} \\frac{x - 2}{(x - 2)(x + 2)} = \\frac{1}{2 + 2} = \\frac{1}{4}$."
+                    },
+                    {
+                        id: "1-1-12", type: "mcq",
+                        text: "$\\lim_{x \\to 0} \\frac{\\frac{1}{2 + x} - \\frac{1}{2}}{x} =$",
+                        options: ["$-\\frac{1}{2}$", "$\\frac{1}{2}$", "$\\frac{1}{4}$", "$-\\frac{1}{4}$"],
+                        correct: 3,
+                        explanation: "بتوحيد المقامات في البسط: $\\lim_{x \\to 0} \\frac{2 - (2 + x)}{2x(2 + x)} = \\lim_{x \\to 0} \\frac{-x}{2x(2 + x)} = \\lim_{x \\to 0} \\frac{-1}{2(2 + x)} = -\\frac{1}{4}$."
+                    },
+                    {
+                        id: "1-1-13", type: "mcq",
+                        text: "$\\lim_{x \\to -8} \\frac{x + 8}{\\sqrt[3]{x} + 2} =$",
+                        options: ["$12$", "$-12$", "$4$", "$-4$"],
+                        correct: 0,
+                        explanation: "بتحليل مجموع مكعبين $x + 8 = (\\sqrt[3]{x} + 2)(\\sqrt[3]{x^2} - 2\\sqrt[3]{x} + 4)$، وبالتعويض عند $x = -8$: $4 + 4 + 4 = 12$."
+                    },
+                    {
+                        id: "1-1-14", type: "mcq",
+                        text: "$\\lim_{x \\to -3} \\frac{2x^3 + 9x^2 + 9x}{x + 3} =$",
+                        options: ["$9$", "$0$", "$-3$", "$-9$"],
+                        correct: 0,
+                        explanation: "بالتحليل: $\\lim_{x \\to -3} \\frac{x(x + 3)(2x + 3)}{x + 3} = \\lim_{x \\to -3} x(2x + 3) = (-3)(-3) = 9$."
+                    }
+                ]
+            },
+            {
+                id: "1-2",
+                title: "1-2 نهايات تشتمل على ∞",
+                questions: [
+                    {
+                        id: "1-2-1", type: "tf",
+                        text: "$\\lim_{x \\to \\infty} \\frac{2x - 1}{|x| - 3} = 2$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "عندما $x \\to \\infty$ فإن $|x| = x$، وبما أن درجة البسط تساوي درجة المقام فالنهاية $\\frac{2}{1} = 2$."
+                    },
+                    {
+                        id: "1-2-2", type: "tf",
+                        text: "$\\lim_{x \\to -\\infty} \\frac{|x| - 3}{x + 3} = -1$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "عندما $x \\to -\\infty$ فإن $|x| = -x$، فتصبح النهاية $\\lim_{x \\to -\\infty} \\frac{-x - 3}{x + 3} = -1$."
+                    },
+                    {
+                        id: "1-2-3", type: "tf",
+                        text: "$\\lim_{x \\to \\infty} \\frac{1 - x}{2x^2 - 5x - 3} = -\\infty$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "درجة البسط ($1$) أصغر من درجة المقام ($2$)، فالنهاية عند اللانهاية تساوي $0$ وليس $-\\infty$."
+                    },
+                    {
+                        id: "1-2-4", type: "tf",
+                        text: "$\\lim_{x \\to -\\infty} \\frac{x}{|2x - 3|} = \\frac{1}{2}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "عندما $x \\to -\\infty$ فإن $|2x - 3| = -2x + 3$، فتصبح النهاية $\\lim_{x \\to -\\infty} \\frac{x}{-2x + 3} = -\\frac{1}{2}$."
+                    },
+                    {
+                        id: "1-2-5", type: "mcq",
+                        text: "$\\lim_{x \\to \\infty} \\frac{|x|}{|x| + 1} =$",
+                        options: ["$0$", "$1$", "$\\infty$", "$\\frac{1}{2}$"],
+                        correct: 1,
+                        explanation: "عندما $x \\to \\infty$ فإن $|x| = x$، وتصبح $\\lim_{x \\to \\infty} \\frac{x}{x + 1} = 1$."
+                    },
+                    {
+                        id: "1-2-6", type: "mcq",
+                        text: "$\\lim_{x \\to \\infty} \\frac{x}{x + 3} =$",
+                        options: ["$\\infty$", "$-\\infty$", "$1$", "$0$"],
+                        correct: 2,
+                        explanation: "درجة البسط تساوي درجة المقام، فنأخذ نسبة معاملي أعلى أس: $\\frac{1}{1} = 1$."
+                    },
+                    {
+                        id: "1-2-7", type: "mcq",
+                        text: "$\\lim_{x \\to -\\infty} \\frac{3x - 5}{\\sqrt{x^2 + 1}} =$",
+                        options: ["$\\infty$", "$-\\infty$", "$3$", "$-3$"],
+                        correct: 3,
+                        explanation: "عندما $x \\to -\\infty$ فإن $\\sqrt{x^2} = |x| = -x$، فتصبح النهاية $\\frac{3}{-1} = -3$."
+                    },
+                    {
+                        id: "1-2-8", type: "mcq",
+                        text: "$\\lim_{x \\to \\infty} \\left(\\frac{2}{x} + 1\\right)\\left(\\frac{5x^2 - 1}{x^2}\\right) =$",
+                        options: ["$0$", "$5$", "$1$", "$7$"],
+                        correct: 1,
+                        explanation: "نهاية القوس الأول $(0 + 1) = 1$ ونهاية القوس الثاني $= 5$، وحاصل ضربهما $1 \\times 5 = 5$."
+                    }
+                ]
+            },
+            {
+                id: "1-3",
+                title: "1-3 صيغ غير معينة",
+                questions: [
+                    {
+                        id: "1-3-1", type: "tf",
+                        text: "$\\lim_{x \\to \\infty} (3x^2 + 7x - 8) = \\infty$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "نأخذ الحد الرئيسي صاحب أعلى أس: $\\lim_{x \\to \\infty} 3x^2 = \\infty$."
+                    },
+                    {
+                        id: "1-3-2", type: "tf",
+                        text: "$\\lim_{x \\to -\\infty} (-x^3 - 2x + 1) = -\\infty$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "نأخذ الحد الرئيسي: $\\lim_{x \\to -\\infty} (-x^3) = -(-\\infty) = +\\infty$."
+                    },
+                    {
+                        id: "1-3-3", type: "tf",
+                        text: "$\\lim_{x \\to -\\infty} (-x^2 + x - 3) = -\\infty$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "نأخذ الحد الرئيسي: $\\lim_{x \\to -\\infty} (-x^2) = -\\infty$."
+                    },
+                    {
+                        id: "1-3-4", type: "tf",
+                        text: "$\\lim_{x \\to \\infty} \\frac{-2x + 4}{3x^2 - 5x + 1} = 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "درجة البسط أصغر من درجة المقام فالنهاية عند اللانهاية تساوي $0$."
+                    },
+                    {
+                        id: "1-3-5", type: "tf",
+                        text: "$\\lim_{x \\to -\\infty} \\frac{4x^3 + 7x^2 - 1}{2x^3 - 4} = 2$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "درجة البسط تساوي درجة المقام: $\\frac{4}{2} = 2$."
+                    },
+                    {
+                        id: "1-3-6", type: "tf",
+                        text: "$\\lim_{x \\to -\\infty} \\frac{3x - 7}{\\sqrt{4x^2 - 8x + 5}} = \\frac{3}{2}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "عندما $x \\to -\\infty$ فإن $\\sqrt{x^2} = |x| = -x$، فتكون النهاية $\\frac{3}{-\\sqrt{4}} = -\\frac{3}{2}$."
+                    },
+                    {
+                        id: "1-3-7", type: "mcq",
+                        text: "$\\lim_{x \\to \\infty} \\frac{x^3 - 2x + 5}{2x^4 + x^2 - 2} =$",
+                        options: ["$\\infty$", "$\\frac{1}{2}$", "$0$", "$-\\infty$"],
+                        correct: 2,
+                        explanation: "درجة البسط ($3$) أصغر من درجة المقام ($4$) فالنهاية تساوي $0$."
+                    },
+                    {
+                        id: "1-3-8", type: "mcq",
+                        text: "$\\lim_{x \\to \\infty} \\frac{-5x + 3}{\\sqrt{9x^2 - 2x + 4}} =$",
+                        options: ["$\\frac{5}{3}$", "$-\\frac{5}{3}$", "$\\frac{5}{9}$", "$-\\frac{5}{9}$"],
+                        correct: 1,
+                        explanation: "عندما $x \\to \\infty$ فإن $\\sqrt{x^2} = x$، فتصبح النهاية $\\frac{-5}{\\sqrt{9}} = -\\frac{5}{3}$."
+                    },
+                    {
+                        id: "1-3-9", type: "mcq",
+                        text: "$\\lim_{x \\to -\\infty} \\frac{-2x + 1}{\\sqrt{4x^2 - x + 3}} =$",
+                        options: ["$-1$", "$-\\frac{1}{2}$", "$\\frac{1}{2}$", "$1$"],
+                        correct: 3,
+                        explanation: "عندما $x \\to -\\infty$ فإن $\\sqrt{x^2} = -x$، فتصبح النهاية $\\frac{-2}{-\\sqrt{4}} = \\frac{-2}{-2} = 1$."
+                    },
+                    {
+                        id: "1-3-10", type: "mcq",
+                        text: "إذا كانت $\\lim_{x \\to \\infty} \\frac{mx^2 + nx + 4}{\\sqrt{x^2 - 2x + 4}} = -2$ فإن قيم $m, n$ هي:",
+                        options: ["$m = 0, n = -2$", "$m = 0, n = 2$", "$m = 1, n = -1$", "$m = 1, n = 1$"],
+                        correct: 0,
+                        explanation: "النهاية عدد حقيقي غير صفري إذن درجة البسط = درجة المقام ($1$)، ومنها $m = 0$ و $\\frac{n}{\\sqrt{1}} = -2 \\Rightarrow n = -2$."
+                    },
+                    {
+                        id: "1-3-11", type: "mcq",
+                        text: "إذا كانت $\\lim_{x \\to -\\infty} \\frac{\\sqrt{4x^2 - 2x + 3}}{mx^2 + nx - 4} = 1$ فإن قيم $m, n$ هي:",
+                        options: ["$m = 0, n = -2$", "$m = 0, n = 2$", "$m = 0, n = 4$", "$m = 0, n = -4$"],
+                        correct: 0,
+                        explanation: "درجة المقام = درجة البسط ($1$) إذن $m = 0$، وعند $x \\to -\\infty$ يكون البسط $-2x$ فنجد $\\frac{-\\sqrt{4}}{n} = 1 \\Rightarrow n = -2$."
+                    }
+                ]
+            },
+            {
+                id: "1-4",
+                title: "1-4 نهايات بعض الدوال المثلثية",
+                questions: [
+                    {
+                        id: "1-4-1", type: "tf",
+                        text: "$\\lim_{x \\to 0} \\frac{1 - \\sin x}{\\cos^2 x} = 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "بالتعويض المباشر: $\\lim_{x \\to 0} \\cos^2 x = 1 \\ne 0$، إذن $\\frac{1 - 0}{1} = 1 \\ne 0$."
+                    },
+                    {
+                        id: "1-4-2", type: "tf",
+                        text: "$\\lim_{x \\to 0} \\frac{1 + \\sin 2x}{2 \\cos 2x} = \\frac{1}{2}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "بالتعويض المباشر: $\\frac{1 + \\sin 0}{2 \\cos 0} = \\frac{1 + 0}{2 \\times 1} = \\frac{1}{2}$."
+                    },
+                    {
+                        id: "1-4-3", type: "mcq",
+                        text: "$\\lim_{x \\to 0} \\frac{\\tan 2x}{\\sin x} =$",
+                        options: ["$2$", "$-2$", "$0$", "$\\infty$"],
+                        correct: 0,
+                        explanation: "بقسمة كل من البسط والمقام على $x$: $\\lim_{x \\to 0} \\frac{\\frac{\\tan 2x}{x}}{\\frac{\\sin x}{x}} = \\frac{2}{1} = 2$."
+                    },
+                    {
+                        id: "1-4-4", type: "mcq",
+                        text: "$\\lim_{x \\to 0} \\frac{4x^2 + 5\\sin^2 x}{3x^2} =$",
+                        options: ["$3$", "$9$", "$0$", "$\\infty$"],
+                        correct: 0,
+                        explanation: "بتوزيع البسط على المقام: $\\lim_{x \\to 0} \\left(\\frac{4}{3} + \\frac{5}{3}\\left(\\frac{\\sin x}{x}\\right)^2\\right) = \\frac{4}{3} + \\frac{5}{3}(1) = 3$."
+                    }
+                ]
+            },
+            {
+                id: "1-5",
+                title: "1-5 الاتصال",
+                questions: [
+                    {
+                        id: "1-5-1", type: "tf",
+                        text: "الدالة $f(x) = \\frac{1}{(x + 2)^2} + 1$ متصلة عند $x = -2$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة غير معرفة عند $x = -2$ لأن المقام يساوي صفراً، لذا فهي غير متصلة عندها."
+                    },
+                    {
+                        id: "1-5-2", type: "tf",
+                        text: "الدالة $y = \\frac{1}{x^2 + 1}$ متصلة عند كل $x \\in \\mathbb{R}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "دالة نسبية مقامها $x^2 + 1 \\ne 0$ لكل $x \\in \\mathbb{R}$، فهي متصلة على مجالها $\\mathbb{R}$."
+                    },
+                    {
+                        id: "1-5-3", type: "tf",
+                        text: "الدالة $y = \\frac{1}{\\sqrt{x + 2}}$ متصلة عند $x = -1$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "الدالة معرفة ومتصلة على الفترة $(-2, \\infty)$ وهي تحتوي $x = -1$ حيث $-1 + 2 = 1 > 0$."
+                    },
+                    {
+                        id: "1-5-4", type: "tf",
+                        text: "إذا كانت الدالة $f$ متصلة عند $x = -1$ وكان $\\lim_{x \\to -1} (f(x) - 2) = -1$ فإن $f(-1) = 1$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$\\lim_{x \\to -1} f(x) - 2 = -1 \\Rightarrow \\lim_{x \\to -1} f(x) = 1$، وبما أن $f$ متصلة فإن $f(-1) = 1$."
+                    },
+                    {
+                        id: "1-5-5", type: "mcq",
+                        text: "إذا كانت الدالة $f$ متصلة عند $x = 2$ فإن $f(x)$ يمكن أن تكون:",
+                        options: [
+                            "$\\frac{1}{|x - 2|}$",
+                            "$\\sqrt{x - 2}$",
+                            "$\\frac{|x - 2|}{x - 2}$",
+                            "$\\begin{cases} \\sqrt{x^2 - 3} & : x > 2 \\\\ 3x - 5 & : x \\le 2 \\end{cases}$"
+                        ],
+                        correct: 3,
+                        explanation: "في الدالة المتشعبة: $f(2) = 1$ و $\\lim_{x \\to 2^+} \\sqrt{x^2 - 3} = 1$ و $\\lim_{x \\to 2^-} (3x - 5) = 1$، أما باقي الخيارات فغير معرفة عند $2$ أو يسارها."
+                    },
+                    {
+                        id: "1-5-6", type: "mcq",
+                        text: "إذا كانت الدالة $f(x) = \\begin{cases} x^2 + 1 & : x \\ge 2 \\\\ \\frac{x^2 - 4}{x - 2} & : x < 2 \\end{cases}$ فإن:",
+                        options: [
+                            "$\\lim_{x \\to 2^-} f(x) = 4$",
+                            "$f$ متصلة عند $x = 2$",
+                            "$\\lim_{x \\to 2} f(x) = 4$",
+                            "$\\lim_{x \\to 2^+} f(x) = 4$"
+                        ],
+                        correct: 0,
+                        explanation: "$\\lim_{x \\to 2^-} \\frac{(x - 2)(x + 2)}{x - 2} = \\lim_{x \\to 2^-} (x + 2) = 4$، بينما $\\lim_{x \\to 2^+} f(x) = 5$."
+                    },
+                    {
+                        id: "1-5-7", type: "mcq",
+                        text: "إذا كانت الدالة $f$ متصلة عند $x = -2$ وكان $\\lim_{x \\to -2} (x^2 + f(x)) = 7$ فإن $f(-2)$ تساوي:",
+                        options: ["$3$", "$5$", "$9$", "$11$"],
+                        correct: 0,
+                        explanation: "$(-2)^2 + \\lim_{x \\to -2} f(x) = 7 \\Rightarrow 4 + f(-2) = 7 \\Rightarrow f(-2) = 3$."
+                    },
+                    {
+                        id: "1-5-8", type: "mcq",
+                        text: "إذا كانت الدالة $g$ متصلة عند $x = 1$ وكانت النقطة $(1, -3)$ تقع على منحنى $g$ فإن $\\lim_{x \\to 1} (g(x))^2$ تساوي:",
+                        options: ["$-6$", "$-3$", "$1$", "$9$"],
+                        correct: 3,
+                        explanation: "بما أن $g$ متصلة فإن $\\lim_{x \\to 1} g(x) = g(1) = -3$، ومنها $\\lim_{x \\to 1} (g(x))^2 = (-3)^2 = 9$."
+                    },
+                    {
+                        id: "1-5-9", type: "mcq",
+                        text: "إذا كانت $g(x) = \\begin{cases} x + 1 & : x > a \\\\ 3 - x & : x \\le a \\end{cases}$ متصلة عند $x = a$ فإن $a =$",
+                        options: ["$-1$", "$2$", "$0$", "$1$"],
+                        correct: 3,
+                        explanation: "بتساوي النهايتين اليمنى واليسرى: $a + 1 = 3 - a \\Rightarrow 2a = 2 \\Rightarrow a = 1$."
+                    },
+                    {
+                        id: "1-5-10", type: "mcq",
+                        text: "إذا كانت $g(x) = \\begin{cases} 2ax - 2 & : x \\ne a \\\\ 3a & : x = a \\end{cases}$ متصلة عند $x = a$ حيث $a \\in \\mathbb{Z}$ فإن $a =$",
+                        options: ["$-1$", "$2$", "$0$", "$1$"],
+                        correct: 1,
+                        explanation: "$2a^2 - 2 = 3a \\Rightarrow 2a^2 - 3a - 2 = 0 \\Rightarrow (a - 2)(2a + 1) = 0$، وبما أن $a \\in \\mathbb{Z}$ فإن $a = 2$."
+                    },
+                    {
+                        id: "1-5-11", type: "mcq",
+                        text: "إذا كانت $g(x) = \\begin{cases} 3x^2 & : x > a \\\\ 2x & : x \\le a \\end{cases}$ متصلة عند $x = a$ حيث $a \\in \\mathbb{Z}$ فإن $a =$",
+                        options: ["$2$", "$0$", "$1$", "$\\frac{2}{3}$"],
+                        correct: 1,
+                        explanation: "$3a^2 = 2a \\Rightarrow a(3a - 2) = 0$، وبما أن $a \\in \\mathbb{Z}$ فإن $a = 0$ (حيث $\\frac{2}{3}$ مرفوض)."
+                    }
+                ]
+            },
+            {
+                id: "1-6",
+                title: "1-6 نظريات الاتصال",
+                questions: [
+                    {
+                        id: "1-6-1", type: "tf",
+                        text: "الدالة $f(x) = x^2 + |x - 1|$ متصلة عند $x = 3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "مجموع دالتين متصلتين عند $x = 3$ (كثيرة حدود ودالة قيمة مطلقة) هو دالة متصلة عند $x = 3$."
+                    },
+                    {
+                        id: "1-6-2", type: "tf",
+                        text: "الدالة $f(x) = \\frac{2x + 5}{x + 2} - \\frac{2}{x}$ متصلة عند $x = 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الحد $\\frac{2}{x}$ غير معرف عند $x = 0$ (صفر المقام)، لذا فالدالة غير متصلة عند $x = 0$."
+                    },
+                    {
+                        id: "1-6-3", type: "tf",
+                        text: "الدالة $f(x) = \\frac{2x - 2}{|x| - 1}$ متصلة عند $x = 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "البسط والمقام متصلان عند $x = 0$ والمقام $|0| - 1 = -1 \\ne 0$."
+                    },
+                    {
+                        id: "1-6-4", type: "tf",
+                        text: "الدالة $f(x) = \\frac{\\sqrt[3]{3x - 1}}{x^2}$ متصلة عند $x = 3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "البسط جذر تكعيبي متصل والمقام كثيرة حدود متصلة و $3^2 = 9 \\ne 0$."
+                    },
+                    {
+                        id: "1-6-5", type: "tf",
+                        text: "الدالة $f(x) = \\sqrt{-x^2 + 5x - 4}$ متصلة عند $x = 2$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "ما تحت الجذر التربيعي عند $x = 2$ يساوي $-(2)^2 + 5(2) - 4 = 2 > 0$، فالدالة متصلة."
+                    },
+                    {
+                        id: "1-6-6", type: "mcq",
+                        text: "نقاط انفصال الدالة $f(x) = \\frac{-x + 2}{x^2 + 9}$ عند:",
+                        options: ["$3$", "$-3$", "$2$", "لا يوجد"],
+                        correct: 3,
+                        explanation: "دالة نسبية مقامها $x^2 + 9 \\ne 0$ لكل الأعداد الحقيقية، فلا توجد نقاط انفصال."
+                    },
+                    {
+                        id: "1-6-7", type: "mcq",
+                        text: "نقاط انفصال الدالة $f(x) = \\frac{x^2 - 4}{x^2 - 1}$ عند:",
+                        options: ["$1, -1$", "$2, -2$", "$1, 2$", "$-1, -2$"],
+                        correct: 0,
+                        explanation: "أصفار المقام: $x^2 - 1 = 0 \\Rightarrow x = \\pm 1$."
+                    },
+                    {
+                        id: "1-6-8", type: "mcq",
+                        text: "لتكن $f(x) = x^2 + 3$ و $g(x) = \\frac{x}{x - 3}$ فإن $(g \\circ f)(x)$ تساوي:",
+                        options: [
+                            "$\\frac{x^2}{x^2 - 3}$",
+                            "$\\frac{4x^2 - 18x + 27}{(x - 3)^2}$",
+                            "$\\frac{x^2 + 3}{x^2}$",
+                            "$\\frac{x^2}{x^2 + 3}$"
+                        ],
+                        correct: 2,
+                        explanation: "$g(f(x)) = \\frac{x^2 + 3}{(x^2 + 3) - 3} = \\frac{x^2 + 3}{x^2}$."
+                    },
+                    {
+                        id: "1-6-9", type: "mcq",
+                        text: "لتكن $f(x) = \\frac{x}{\\sqrt{x - 3}}$ و $g(x) = x^2 + 3$ فإن $(f \\circ g)(x)$ تساوي:",
+                        options: [
+                            "$\\frac{x^2}{x - 3} + 3$",
+                            "$\\frac{x}{\\sqrt{x - 3}} + 3$",
+                            "$\\frac{-(x^2 + 3)}{x}$",
+                            "$\\frac{x^2 + 3}{|x|}$"
+                        ],
+                        correct: 3,
+                        explanation: "$f(g(x)) = \\frac{x^2 + 3}{\\sqrt{(x^2 + 3) - 3}} = \\frac{x^2 + 3}{\\sqrt{x^2}} = \\frac{x^2 + 3}{|x|}$."
+                    },
+                    {
+                        id: "1-6-10", type: "mcq",
+                        text: "لتكن $f(x) = \\sqrt{x^2 + 7}$ و $g(x) = x^2 - 3$ فإن $(f \\circ g)(0)$ تساوي:",
+                        options: ["$4$", "$-4$", "$1$", "$-1$"],
+                        correct: 0,
+                        explanation: "$g(0) = -3 \\Rightarrow f(-3) = \\sqrt{(-3)^2 + 7} = \\sqrt{16} = 4$."
+                    },
+                    {
+                        id: "1-6-11", type: "mcq",
+                        text: "إذا كانت $g$ دالة متصلة عند $x = 2$ فإن الدالة المتصلة عند $x = 2$ فيما يلي هي:",
+                        options: ["$\\sqrt{g(x)}$", "$\\frac{1}{g(x)}$", "$\\frac{g(x)}{x - 2}$", "$|g(x)|$"],
+                        correct: 3,
+                        explanation: "دالة القيمة المطلقة متصلة على $\\mathbb{R}$، فتركيبها $|g(x)|$ متصل عند $x = 2$ دون شروط إضافية."
+                    },
+                    {
+                        id: "1-6-12", type: "mcq",
+                        text: "إذا كانت الدالة $f(x) = \\sqrt{x^2 - a}$ متصلة عند $x = 3$ فإن $a$ يمكن أن تساوي:",
+                        options: ["$4$", "$9$", "$16$", "$25$"],
+                        correct: 0,
+                        explanation: "لا بد أن يكون ما تحت الجذر أكبر من الصفر عند $x = 3$: $3^2 - 4 = 5 > 0$."
+                    }
+                ]
+            },
+            {
+                id: "1-7",
+                title: "1-7 الاتصال على فترة",
+                questions: [
+                    {
+                        id: "1-7-1", type: "tf",
+                        text: "إذا كانت $f$ دالة متصلة على كل من $(1, 3]$ و $[3, 5]$ فإن $f$ متصلة على $(1, 5]$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "الدالة $f$ متصلة عند $x = 3$ لأنها متصلة على $[3, 5]$ ومتصلة من اليسار على $(1, 3]$، فتتصل على الاتحاد $(1, 5]$."
+                    },
+                    {
+                        id: "1-7-2", type: "tf",
+                        text: "الدالة $f(x) = x^2 - |x|$ متصلة لكل قيم $x \\in \\mathbb{R}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "ناتج طرح دالتين (كثيرة حدود ودالة مطلق) كلاهما متصل على $\\mathbb{R}$."
+                    },
+                    {
+                        id: "1-7-3", type: "tf",
+                        text: "الدالة $f(x) = \\sqrt{x^2 - 4}$ متصلة على $[-2, 2]$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة غير معرفة على الفترة المفتوحة $(-2, 2)$ لأن $x^2 - 4 < 0$ فيها."
+                    },
+                    {
+                        id: "1-7-4", type: "tf",
+                        text: "الدالة $f(x) = \\frac{2x - 3}{x + 2}$ متصلة على $(-\\infty, 0)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة غير معرفة عند $x = -2$ وهي تنتمي للفترة $(-\\infty, 0)$."
+                    },
+                    {
+                        id: "1-7-5", type: "tf",
+                        text: "الدالة $f(x) = \\frac{x + 1}{x - 2}$ متصلة على $(2, \\infty)$ فقط",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة متصلة على $\\mathbb{R} - \\{2\\}$ أي على كل من $(-\\infty, 2)$ و $(2, \\infty)$ وليس $(2, \\infty)$ فقط."
+                    },
+                    {
+                        id: "1-7-6", type: "mcq",
+                        text: "لتكن الدالة $f(x) = \\frac{x + 1}{x - 4}$ فإن الدالة $f$:",
+                        options: [
+                            "متصلة على مجالها",
+                            "متصلة على $[4, \\infty)$",
+                            "لها نقطتا انفصال عند $x = -1, x = 4$",
+                            "ليس أياً مما سبق"
+                        ],
+                        correct: 0,
+                        explanation: "دالة نسبية مجالها $\\mathbb{R} - \\{4\\}$ وهي متصلة على مجالها."
+                    },
+                    {
+                        id: "1-7-7", type: "mcq",
+                        text: "الدالة $f(x) = \\frac{2x - 1}{\\sqrt{x^2 - 25}}$ متصلة على:",
+                        options: [
+                            "$(-\\infty, -5) \\cup (5, \\infty)$",
+                            "$(5, \\infty)$",
+                            "$\\mathbb{R}$",
+                            "$(-5, 5)$"
+                        ],
+                        correct: 0,
+                        explanation: "مجال الدالة يتطلب $x^2 - 25 > 0 \\Rightarrow x \\in (-\\infty, -5) \\cup (5, \\infty)$."
+                    },
+                    {
+                        id: "1-7-8", type: "mcq",
+                        text: "الدالة $g(x) = \\begin{cases} \\frac{x^2 - 1}{x - 1} & : x > 1 \\\\ 3x & : x \\le 1 \\end{cases}$ متصلة على:",
+                        options: [
+                            "$(-\\infty, 1), [1, \\infty)$",
+                            "$(-\\infty, 1], (1, \\infty)$",
+                            "$(-\\infty, \\infty)$",
+                            "$(-\\infty, 3]$"
+                        ],
+                        correct: 1,
+                        explanation: "$g(1) = 3$ بينما $\\lim_{x \\to 1^+} g(x) = 2 \\ne g(1)$، فهي متصلة من اليسار عند $1$ وغير متصلة من اليمين."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        id: "u2",
+        badge: "الوحدة الثانية",
+        title: "الاشتقاق",
+        subtitle: "الدروس من 2-1 إلى 2-6",
+        lessons: [
+            {
+                id: "2-1",
+                title: "2-1 معدلات التغير وخطوط المماس",
+                questions: [
+                    {
+                        id: "2-1-1", type: "tf",
+                        text: "ميل مماس منحنى الدالة $f$ عند النقطة $(c, f(c))$ هو $m = \\lim_{h \\to 0} \\frac{f(c + h) - f(c)}{h}$ إن وجدت",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "هذا هو التعريف الرياضي المباشر لميل مماس منحنى الدالة عند النقطة $(c, f(c))$ إن وجدت النهاية."
+                    },
+                    {
+                        id: "2-1-2", type: "tf",
+                        text: "ميل مماس منحنى الدالة $f(x) = x^2$ عند $x = -2$ هو $4$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "$f'(x) = 2x \\Rightarrow f'(-2) = 2(-2) = -4$ وليس $4$."
+                    },
+                    {
+                        id: "2-1-3", type: "tf",
+                        text: "ميل مماس منحنى الدالة $f(x) = |x|$ عند $x = -2$ هو $2$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "عند $x < 0$ تكون $f(x) = -x$، إذن $f'(x) = -1$ ومنه $f'(-2) = -1$ وليس $2$."
+                    },
+                    {
+                        id: "2-1-4", type: "tf",
+                        text: "يكون مماس منحنى الدالة $f(x) = 4$ عند النقطة $(-1, 4)$ موازياً لمحور السينات",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "مشتقة الدالة الثابتة تساوي صفراً ($f'(x) = 0 \\Rightarrow f'(-1) = 0$) مما يعني أن المماس أفقي ويوازي محور السينات."
+                    },
+                    {
+                        id: "2-1-5", type: "mcq",
+                        text: "ميل مماس منحنى الدالة $f(x) = \\frac{2}{x}$ عند $x = -2$ هو:",
+                        options: ["$-1$", "$-\\frac{1}{2}$", "$\\frac{1}{2}$", "$1$"],
+                        correct: 1,
+                        explanation: "$f'(x) = \\frac{-2}{x^2} \\Rightarrow f'(-2) = \\frac{-2}{(-2)^2} = \\frac{-2}{4} = -\\frac{1}{2}$."
+                    },
+                    {
+                        id: "2-1-6", type: "mcq",
+                        text: "ميل مماس منحنى الدالة $f(x) = \\frac{-1}{x - 1}$ عند $x = 0$ هو:",
+                        options: ["$-1$", "$0$", "$1$", "$2$"],
+                        correct: 2,
+                        explanation: "$f'(x) = \\frac{1}{(x - 1)^2} \\Rightarrow f'(0) = \\frac{1}{(-1)^2} = 1$."
+                    },
+                    {
+                        id: "2-1-7", type: "mcq",
+                        text: "ميل مماس منحنى الدالة $f(x) = 9 - x^2$ عند $x = 2$ هو:",
+                        options: ["$-5$", "$-4$", "$4$", "$5$"],
+                        correct: 1,
+                        explanation: "$f'(x) = -2x \\Rightarrow f'(2) = -2(2) = -4$."
+                    },
+                    {
+                        id: "2-1-8", type: "mcq",
+                        text: "ليكن منحنى الدالة $f(x) = x^2 - 4x + 3$ فإن النقطة التي يكون مماس المنحنى عندها أفقياً هي:",
+                        options: ["$(3, 0)$", "$(1, 0)$", "$(2, -1)$", "$(-1, 2)$"],
+                        correct: 2,
+                        explanation: "المماس أفقي عندما $f'(x) = 2x - 4 = 0 \\Rightarrow x = 2$، وبالتعويض: $f(2) = 4 - 8 + 3 = -1$، فالنقطة هي $(2, -1)$."
+                    }
+                ]
+            },
+            {
+                id: "2-2",
+                title: "2-2 المشتقة",
+                questions: [
+                    {
+                        id: "2-2-1", type: "tf",
+                        text: "إذا كانت $f'(3) = 4$ فإن $f(x) = x - 12$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة $f(x) = x - 12$ مشتقتها $f'(x) = 1$ لكل $x \\in \\mathbb{R}$، فلا تساوي $4$ عند $x = 3$."
+                    },
+                    {
+                        id: "2-2-2", type: "tf",
+                        text: "الدالة $f(x) = x|x|$ غير قابلة للاشتقاق $\\forall x \\in \\mathbb{R}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "عند $x = 0$: $f'_+(0) = \\lim_{x \\to 0^+} \\frac{x^2}{x} = 0$ و $f'_-(0) = \\lim_{x \\to 0^-} \\frac{-x^2}{x} = 0$، فالدالة قابلة للاشتقاق عند $0$ وعلى $\\mathbb{R}$."
+                    },
+                    {
+                        id: "2-2-3", type: "tf",
+                        text: "الدالة $f(x) = \\frac{x^3 - 8}{x^2 - 4x - 5}$ غير قابلة للاشتقاق عندما $x$ تساوي $-1$ فقط",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "أصفار المقام: $x^2 - 4x - 5 = 0 \\Rightarrow (x - 5)(x + 1) = 0 \\Rightarrow x = 5$ أو $x = -1$، فهي غير قابلة للاشتقاق عند القيمتين معاً."
+                    },
+                    {
+                        id: "2-2-4", type: "tf",
+                        text: "الدالة $f(x) = \\begin{cases} 2x - 1 & : x < 4 \\\\ x^2 - 9 & : x > 4 \\end{cases}$ قابلة للاشتقاق عند $x = 4$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة غير معرفة عند $x = 4$ فهي غير متصلة عندها، وبالتالي غير قابلة للاشتقاق عند $x = 4$."
+                    },
+                    {
+                        id: "2-2-5", type: "tf",
+                        text: "إن الدالة $f$ ذات الرسم البياني المقابل (مجالها $[-3, 2]$) قابلة للاشتقاق على الفترة $[-3, 2]$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة غير معرفة يمين العدد $2$ ويسار العدد $-3$، فهي قابلة للاشتقاق على الفترة المفتوحة $(-3, 2)$ فقط."
+                    },
+                    {
+                        id: "2-2-6", type: "tf",
+                        text: "إن الدالة $f$ ذات الرسم البياني المقابل متصلة على الفترة $[-3, 3]$ ولكن غير قابلة للاشتقاق عند $x = 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة غير متصلة على $[-3, 3]$ لوجود نقطة انفصال عند $x = 0$."
+                    },
+                    {
+                        id: "2-2-7", type: "mcq",
+                        text: "إن الدالة $f(x) = x + \\sqrt{x^2} + 2$ ليست قابلة للاشتقاق عند $x = 0$ والسبب هو:",
+                        options: ["ركن", "نقطة انفصال", "غير متصلة", "مماس عمودي"],
+                        correct: 0,
+                        explanation: "بما أن $\\sqrt{x^2} = |x|$ فإن $f(x) = x + |x| + 2$، ودالة المطلق لها ركن عند $x = 0$."
+                    },
+                    {
+                        id: "2-2-8", type: "mcq",
+                        text: "تكون الدالة ذات الرسم البياني المقابل غير قابلة للاشتقاق عند $x = $:",
+                        svg: `<svg width="240" height="145" viewBox="0 0 240 145">
+                                <line x1="20" y1="75" x2="225" y2="75" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="95" y1="15" x2="95" y2="135" stroke="#10243e" stroke-width="1.5"/>
+                                <circle cx="35" cy="75" r="4" fill="#fff" stroke="#c99e32" stroke-width="2"/>
+                                <line x1="35" y1="75" x2="95" y2="40" stroke="#c99e32" stroke-width="2.5"/>
+                                <circle cx="95" cy="40" r="4" fill="#16325c"/>
+                                <line x1="95" y1="40" x2="125" y2="115" stroke="#c99e32" stroke-width="2.5"/>
+                                <circle cx="125" cy="115" r="4" fill="#16325c"/>
+                                <line x1="125" y1="115" x2="165" y2="75" stroke="#c99e32" stroke-width="2.5"/>
+                                <circle cx="165" cy="75" r="4" fill="#16325c"/>
+                                <line x1="165" y1="75" x2="195" y2="115" stroke="#c99e32" stroke-width="2.5"/>
+                                <circle cx="195" cy="115" r="4" fill="#fff" stroke="#c99e32" stroke-width="2"/>
+                                <text x="90" y="32" font-size="10" fill="#10243e">(0,2)</text>
+                                <text x="115" y="128" font-size="10" fill="#10243e">(1,-2)</text>
+                                <text x="180" y="128" font-size="10" fill="#10243e">(4,-2)</text>
+                              </svg>`,
+                        options: ["$0, 1, 2.5$", "$-2, 2$", "$-4, 0, 1, 4$", "$1, 4$"],
+                        correct: 0,
+                        explanation: "الدالة غير قابلة للاشتقاق عند جميع الأركان (عند $x = 0$ و $x = 1$ و $x = 2.5$)."
+                    },
+                    {
+                        id: "2-2-9", type: "mcq",
+                        text: "الدالة القابلة للاشتقاق عند $x = 3$ فيما يلي هي:",
+                        options: [
+                            "$f(x) = \\frac{x + 1}{x - 3}$",
+                            "$f(x) = \\sqrt{3 - x}$",
+                            "$f(x) = \\begin{cases} 3x - 1 & : x \\le 3 \\\\ 1 & : x > 3 \\end{cases}$",
+                            "$f(x) = \\sqrt[3]{x + 2}$"
+                        ],
+                        correct: 3,
+                        explanation: "الجذر التكعيبي لكثيرة حدود من الدرجة الأولى قابل للاشتقاق على $\\mathbb{R}$، بينما الأولى غير معرفة عند $3$، والثانية $3$ نقطة طرفية، والثالثة غير متصلة عند $3$."
+                    },
+                    {
+                        id: "2-2-10", type: "mcq",
+                        text: "إذا كانت $f(x) = \\frac{x - 2}{x^2 - 4}$ فإن مجال $f'$ هو:",
+                        options: ["$\\mathbb{R} - \\{-2, 2\\}$", "$\\mathbb{R} - \\{2\\}$", "$\\mathbb{R} - \\{-2\\}$", "$\\mathbb{R}$"],
+                        correct: 0,
+                        explanation: "الدالة غير قابلة للاشتقاق عند أصفار المقام: $x^2 - 4 = 0 \\Rightarrow x = \\pm 2$، إذن المجال $\\mathbb{R} - \\{-2, 2\\}$."
+                    },
+                    {
+                        id: "2-2-11", type: "mcq",
+                        text: "في الشكل المقابل (منحنى يتكون من $y = x^2$ يسار الصفر و $y = x$ يمين الصفر)، عند النقطة $P(0,0)$:",
+                        svg: `<svg width="220" height="135" viewBox="0 0 220 135">
+                                <line x1="20" y1="95" x2="205" y2="95" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="110" y1="15" x2="110" y2="125" stroke="#10243e" stroke-width="1.5"/>
+                                <path d="M 45 25 Q 85 95 110 95" fill="none" stroke="#c99e32" stroke-width="2.5"/>
+                                <line x1="110" y1="95" x2="185" y2="20" stroke="#16325c" stroke-width="2.5"/>
+                                <circle cx="110" cy="95" r="4" fill="#c99e32"/>
+                                <text x="115" y="108" font-size="11" fill="#10243e">P(0,0)</text>
+                              </svg>`,
+                        options: [
+                            "المشتقة جهة اليمين سالبة",
+                            "المشتقة جهة اليسار موجبة",
+                            "الدالة قابلة للاشتقاق",
+                            "ليس أياً مما سبق"
+                        ],
+                        correct: 3,
+                        explanation: "$f'_-(0) = \\lim_{x \\to 0^-} \\frac{x^2}{x} = 0$ بينما $f'_+(0) = \\lim_{x \\to 0^+} \\frac{x}{x} = 1$ (موجبة)، والدالة غير قابلة للاشتقاق عند $P$."
+                    },
+                    {
+                        id: "2-2-12", type: "mcq",
+                        text: "في الشكل المقابل (منحنى يساوي $y = 2$ يسار $1$ و $y = 2x$ يمين $1$)، عند النقطة $P(1, 2)$:",
+                        svg: `<svg width="220" height="135" viewBox="0 0 220 135">
+                                <line x1="20" y1="105" x2="205" y2="105" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="75" y1="15" x2="75" y2="125" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="25" y1="65" x2="115" y2="65" stroke="#c99e32" stroke-width="2.5"/>
+                                <line x1="115" y1="65" x2="175" y2="20" stroke="#16325c" stroke-width="2.5"/>
+                                <circle cx="115" cy="65" r="4" fill="#c99e32"/>
+                                <text x="118" y="80" font-size="11" fill="#10243e">P(1,2)</text>
+                              </svg>`,
+                        options: ["$f'_+(1) = 1$", "$f'_-(1) = 0$", "قابلة للاشتقاق", "ليس أياً مما سبق"],
+                        correct: 1,
+                        explanation: "$f'_-(1) = \\lim_{h \\to 0^-} \\frac{2 - 2}{h} = 0$، بينما $f'_+(1) = \\lim_{h \\to 0^+} \\frac{2(1+h) - 2}{h} = 2$."
+                    }
+                ]
+            },
+            {
+                id: "2-3",
+                title: "2-3 قواعد الاشتقاق",
+                questions: [
+                    {
+                        id: "2-3-1", type: "tf",
+                        text: "إذا كانت $y = -x^2 + 3$ فإن $\\frac{dy}{dx} = -2x$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "باشتقاق كل حد: $\\frac{dy}{dx} = -2x + 0 = -2x$."
+                    },
+                    {
+                        id: "2-3-2", type: "tf",
+                        text: "إذا كانت $y = \\frac{x^3}{3} + \\frac{x^2}{3} + x$ فإن $\\frac{dy}{dx} = x^2 + \\frac{2}{3}x + 1$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$\\frac{dy}{dx} = \\frac{3x^2}{3} + \\frac{2x}{3} + 1 = x^2 + \\frac{2}{3}x + 1$."
+                    },
+                    {
+                        id: "2-3-3", type: "tf",
+                        text: "إذا كانت $y = \\frac{2x + 5}{3x - 2}$ فإن $\\frac{dy}{dx} = \\frac{12x + 11}{(3x - 2)^2}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "بقاعدة قسمة دالتين: $\\frac{dy}{dx} = \\frac{(3x - 2)(2) - (2x + 5)(3)}{(3x - 2)^2} = \\frac{-19}{(3x - 2)^2}$."
+                    },
+                    {
+                        id: "2-3-4", type: "tf",
+                        text: "إذا كانت $y = \\frac{x^3 - 1}{x^3}$ فإن $\\frac{dy}{dx} = \\frac{3}{x^4}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$y = \\frac{x^3 - 1}{x^3} = 1 - x^{-3} \\Rightarrow \\frac{dy}{dx} = 3x^{-4} = \\frac{3}{x^4}$."
+                    },
+                    {
+                        id: "2-3-5", type: "mcq",
+                        text: "إذا كانت $y = 1 - x + x^2 - x^3$ فإن $\\frac{dy}{dx}$ تساوي:",
+                        options: ["$-1 + 2x - 3x^2$", "$-3$", "$2 - 3x$", "$1 - x$"],
+                        correct: 0,
+                        explanation: "باشتقاق الحدود: $\\frac{dy}{dx} = 0 - 1 + 2x - 3x^2 = -1 + 2x - 3x^2$."
+                    },
+                    {
+                        id: "2-3-6", type: "mcq",
+                        text: "إذا كانت $f(x) = 5x^3 - 3x^5$ فإن $f'(x)$ تساوي:",
+                        options: ["$20x + 60x^3$", "$15x^2 - 15x^4$", "$30x - 30x^4$", "$30x - 60x^3$"],
+                        correct: 1,
+                        explanation: "$f'(x) = 15x^2 - 15x^4$."
+                    },
+                    {
+                        id: "2-3-7", type: "mcq",
+                        text: "إذا كانت $y = \\frac{x^2 + 5x - 1}{x^2}$ فإن $\\left.\\frac{dy}{dx}\\right|_{x=1}$ تساوي:",
+                        options: ["$-3$", "$\\frac{-7}{2}$", "$3$", "$\\frac{7}{2}$"],
+                        correct: 0,
+                        explanation: "$y = 1 + 5x^{-1} - x^{-2} \\Rightarrow \\frac{dy}{dx} = -\\frac{5}{x^2} + \\frac{2}{x^3}$، وعند $x = 1$: $-5 + 2 = -3$."
+                    },
+                    {
+                        id: "2-3-8", type: "mcq",
+                        text: "ميل مماس منحنى $y = x^2 + 5x$ عند $x = 3$ يساوي:",
+                        options: ["$6$", "$-\\frac{5}{2}$", "$11$", "$8$"],
+                        correct: 2,
+                        explanation: "$\\frac{dy}{dx} = 2x + 5$، وعند $x = 3$: $2(3) + 5 = 11$."
+                    },
+                    {
+                        id: "2-3-9", type: "mcq",
+                        text: "للدالة $f(x) = \\sqrt[3]{x - 1}$ مماس رأسي معادلته:",
+                        options: ["$x = 0$", "$y = 0$", "$x = 1$", "$y = 1$"],
+                        correct: 2,
+                        explanation: "$f'(x) = \\frac{1}{3\\sqrt[3]{(x - 1)^2}}$، ويكون المماس رأسياً عند أصفار المقام أي عند $x = 1$."
+                    },
+                    {
+                        id: "2-3-10", type: "mcq",
+                        text: "ميل الناظم لمنحنى الدالة $y = x^3 - 3x + 1$ عند النقطة $(2, 3)$ هو:",
+                        options: ["$9$", "$3$", "$-\\frac{1}{3}$", "$-\\frac{1}{9}$"],
+                        correct: 3,
+                        explanation: "ميل المماس: $\\frac{dy}{dx} = 3x^2 - 3 \\Rightarrow m = 3(4) - 3 = 9$، وميل الناظم هو $-\\frac{1}{m} = -\\frac{1}{9}$."
+                    },
+                    {
+                        id: "2-3-11", type: "mcq",
+                        text: "النقاط على منحنى الدالة $y = 2x^3 - 3x^2 - 12x + 20$ التي يكون المماس عندها موازياً لمحور السينات هي:",
+                        options: ["$(-1, 27)$", "$(2, 0), (-1, 27)$", "$(2, 0)$", "$(-1, 27), (0, 20)$"],
+                        correct: 1,
+                        explanation: "$\\frac{dy}{dx} = 6x^2 - 6x - 12 = 0 \\Rightarrow (x - 2)(x + 1) = 0 \\Rightarrow x = 2$ (تعطي $(2,0)$) أو $x = -1$ (تعطي $(-1,27)$)."
+                    },
+                    {
+                        id: "2-3-12", type: "mcq",
+                        text: "لتكن $f(x) = \\begin{cases} x^2 + 2x & : x \\ge 1 \\\\ 4x - 1 & : x < 1 \\end{cases}$ فإن مجال $f'$ هو:",
+                        options: ["$\\{1\\}$", "$\\mathbb{R} - \\{1\\}$", "$[1, \\infty)$", "$\\mathbb{R}$"],
+                        correct: 3,
+                        explanation: "$f(1) = 3 = \\lim_{x \\to 1^-} (4x - 1)$ فالدالة متصلة، و $f'_-(1) = 4$ و $f'_+(1) = 2(1) + 2 = 4$ فالدالة قابلة للاشتقاق على $\\mathbb{R}$."
+                    },
+                    {
+                        id: "2-3-13", type: "mcq",
+                        text: "إن معادلة المماس لمنحنى $f(x) = 2x^2 - 13x + 2$ عند $x = 3$ هي:",
+                        options: ["$y = x - 16$", "$y = -x + 16$", "$y = -x - 13$", "$y = -x - 16$"],
+                        correct: 3,
+                        explanation: "$f(3) = 18 - 39 + 2 = -19$ و $f'(x) = 4x - 13 \\Rightarrow f'(3) = -1$، المعادلة: $y + 19 = -(x - 3) \\Rightarrow y = -x - 16$."
+                    },
+                    {
+                        id: "2-3-14", type: "mcq",
+                        text: "إذا كانت $f(2) = 3$ و $f'(2) = 5$ عند النقطة $P$ من الرسم البياني لدالة فإن:",
+                        options: [
+                            "معادلة خط المماس: $y = 5x + 7$",
+                            "معادلة الناظم: $y = -\\frac{1}{5}x + 7$",
+                            "معادلة الناظم: $y = -\\frac{1}{5}x + \\frac{17}{5}$",
+                            "معادلة خط المماس: $y = 5x + 3$"
+                        ],
+                        correct: 2,
+                        explanation: "معادلة الناظم: $y - 3 = -\\frac{1}{5}(x - 2) \\Rightarrow y = -\\frac{1}{5}x + \\frac{17}{5}$."
+                    }
+                ]
+            },
+            {
+                id: "2-4",
+                title: "2-4 مشتقات الدوال المثلثية",
+                questions: [
+                    {
+                        id: "2-4-1", type: "tf",
+                        text: "إذا كانت $y = 1 + x - \\cos x$ فإن $\\frac{dy}{dx} = 1 + \\sin x$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$\\frac{dy}{dx} = 0 + 1 - (-\\sin x) = 1 + \\sin x$."
+                    },
+                    {
+                        id: "2-4-2", type: "tf",
+                        text: "إذا كانت $y = \\frac{4}{\\cos x}$ فإن $\\frac{dy}{dx} = \\frac{4}{\\cos^2 x}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "$\\frac{dy}{dx} = \\frac{-4(-\\sin x)}{\\cos^2 x} = \\frac{4\\sin x}{\\cos^2 x}$ وليس $\\frac{4}{\\cos^2 x}$."
+                    },
+                    {
+                        id: "2-4-3", type: "tf",
+                        text: "ميل المماس لمنحنى الدالة $y = \\sin x + 3$ عند $x = \\pi$ هو $1$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "$y' = \\cos x$، وعند $x = \\pi$ يكون $\\cos \\pi = -1$ وليس $1$."
+                    },
+                    {
+                        id: "2-4-4", type: "mcq",
+                        text: "إذا كانت $y = \\frac{1}{x} + 5\\sin x$ فإن $\\frac{dy}{dx}$ تساوي:",
+                        options: ["$-\\frac{1}{x^2} - 5\\cos x$", "$\\frac{1}{x^2} + 5\\cos x$", "$-\\frac{1}{x^2} + 5\\cos x$", "$\\frac{1}{x^2} - 5\\cos x$"],
+                        correct: 2,
+                        explanation: "$\\frac{dy}{dx} = -\\frac{1}{x^2} + 5\\cos x$."
+                    },
+                    {
+                        id: "2-4-5", type: "mcq",
+                        text: "إذا كانت $f(x) = 3x + x\\tan x$ فإن $f'(0)$ يساوي:",
+                        options: ["$-3$", "$0$", "$1$", "$3$"],
+                        correct: 3,
+                        explanation: "$f'(x) = 3 + \\tan x + x\\sec^2 x \\Rightarrow f'(0) = 3 + 0 + 0 = 3$."
+                    },
+                    {
+                        id: "2-4-6", type: "mcq",
+                        text: "إذا كانت $y = \\frac{x}{1 + \\cos x}$ فإن $\\frac{dy}{dx}$ تساوي:",
+                        options: [
+                            "$-\\frac{x\\sin x}{(1 + \\cos x)^2}$",
+                            "$\\frac{1 + \\cos x - x\\sin x}{(1 + \\cos x)^2}$",
+                            "$\\frac{1 + \\cos x - x\\sin x}{1 + \\cos^2 x}$",
+                            "$\\frac{1 + \\cos x + x\\sin x}{(1 + \\cos x)^2}$"
+                        ],
+                        correct: 3,
+                        explanation: "$y' = \\frac{(1 + \\cos x)(1) - x(-\\sin x)}{(1 + \\cos x)^2} = \\frac{1 + \\cos x + x\\sin x}{(1 + \\cos x)^2}$."
+                    },
+                    {
+                        id: "2-4-7", type: "mcq",
+                        text: "معادلة المستقيم العمودي على المماس لبيان الدالة $y = 2\\cos x$ عند النقطة $\\left(\\frac{\\pi}{2}, 0\\right)$ هي:",
+                        options: [
+                            "$y = \\frac{x}{2} - \\frac{\\pi}{4}$",
+                            "$y = -\\frac{x}{2} + \\frac{\\pi}{4}$",
+                            "$y = \\frac{x}{2} + \\frac{\\pi}{4}$",
+                            "$y = -\\frac{x}{2} - \\frac{\\pi}{4}$"
+                        ],
+                        correct: 0,
+                        explanation: "$y' = -2\\sin x \\Rightarrow y'\\left(\\frac{\\pi}{2}\\right) = -2$، فميل الناظم $\\frac{1}{2}$، والمعادلة: $y - 0 = \\frac{1}{2}\\left(x - \\frac{\\pi}{2}\\right) \\Rightarrow y = \\frac{x}{2} - \\frac{\\pi}{4}$."
+                    },
+                    {
+                        id: "2-4-8", type: "mcq",
+                        text: "إذا كانت $y = \\frac{1}{\\sin x}$ فإن $y'$ تساوي:",
+                        options: ["$\\cot x \\cdot \\csc x$", "$\\cos x$", "$-\\cot x \\cdot \\csc x$", "$-\\cos x$"],
+                        correct: 2,
+                        explanation: "$y = \\csc x \\Rightarrow y' = -\\csc x \\cdot \\cot x$."
+                    }
+                ]
+            },
+            {
+                id: "2-5",
+                title: "2-5 قاعدة السلسلة",
+                questions: [
+                    {
+                        id: "2-5-1", type: "tf",
+                        text: "إذا كانت $y = \\cos(\\sqrt{3}x)$ فإن $\\frac{dy}{dx} = \\sqrt{3}\\sin(\\sqrt{3}x)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "بقاعدة السلسلة: $\\frac{dy}{dx} = -\\sin(\\sqrt{3}x) \\cdot \\sqrt{3} = -\\sqrt{3}\\sin(\\sqrt{3}x)$."
+                    },
+                    {
+                        id: "2-5-2", type: "tf",
+                        text: "إذا كانت $y = 5\\cot\\left(\\frac{2}{x}\\right)$ فإن $\\frac{dy}{dx} = \\frac{10}{x^2}\\csc^2\\left(\\frac{2}{x}\\right)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$\\frac{dy}{dx} = 5\\left(-\\csc^2\\frac{2}{x}\\right)\\left(\\frac{-2}{x^2}\\right) = \\frac{10}{x^2}\\csc^2\\left(\\frac{2}{x}\\right)$."
+                    },
+                    {
+                        id: "2-5-3", type: "tf",
+                        text: "إذا كانت $y = (x + \\sqrt{x})^{-2}$ فإن $\\frac{dy}{dx} = -2(x + \\sqrt{x})^{-1}\\left(1 + \\frac{1}{2\\sqrt{x}}\\right)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الأس الجديد بعد الطرح هو $-3$ وليس $-1$: $\\frac{dy}{dx} = -2(x + \\sqrt{x})^{-3}\\left(1 + \\frac{1}{2\\sqrt{x}}\\right)$."
+                    },
+                    {
+                        id: "2-5-4", type: "tf",
+                        text: "إذا كانت $s = \\cos\\left(\\frac{\\pi}{2} - 3t\\right)$ فإن $\\frac{ds}{dt} = 3\\sin\\left(\\frac{\\pi}{2} - 3t\\right)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$\\frac{ds}{dt} = -\\sin\\left(\\frac{\\pi}{2} - 3t\\right)(-3) = 3\\sin\\left(\\frac{\\pi}{2} - 3t\\right)$."
+                    },
+                    {
+                        id: "2-5-5", type: "mcq",
+                        text: "إذا كانت $y = \\sin^{-5}x - \\cos^3 x$ فإن $\\frac{dy}{dx}$ تساوي:",
+                        options: [
+                            "$5\\sin^{-6}x\\cos x - 3\\cos^2 x\\sin x$",
+                            "$5\\sin^{-6}x\\cos x + 3\\cos^2 x\\sin x$",
+                            "$-5\\sin^{-6}x\\cos x + 3\\cos^2 x\\sin x$",
+                            "$-5\\sin^{-6}x\\cos x - 3\\cos^2 x\\sin x$"
+                        ],
+                        correct: 2,
+                        explanation: "$\\frac{dy}{dx} = -5\\sin^{-6}x(\\cos x) - 3\\cos^2 x(-\\sin x) = -5\\sin^{-6}x\\cos x + 3\\cos^2 x\\sin x$."
+                    },
+                    {
+                        id: "2-5-6", type: "mcq",
+                        text: "إذا كانت $y = \\frac{3}{\\sqrt{2x + 1}}$ فإن $\\frac{dy}{dx}$ تساوي:",
+                        options: ["$3(2x + 1)^{-\\frac{3}{2}}$", "$-3(2x + 1)^{-\\frac{1}{2}}$", "$-3(2x + 1)^{-\\frac{3}{2}}$", "$3(2x + 1)^{-1}$"],
+                        correct: 2,
+                        explanation: "$y = 3(2x + 1)^{-\\frac{1}{2}} \\Rightarrow \\frac{dy}{dx} = 3\\left(-\\frac{1}{2}\\right)(2x + 1)^{-\\frac{3}{2}}(2) = -3(2x + 1)^{-\\frac{3}{2}}$."
+                    },
+                    {
+                        id: "2-5-7", type: "mcq",
+                        text: "إذا كانت $s = \\frac{4}{3\\pi}\\sin 3t + \\frac{4}{5\\pi}\\cos 5t$ فإن $\\frac{ds}{dt}$ تساوي:",
+                        options: [
+                            "$\\frac{4}{\\pi}\\sin 3t - \\frac{4}{\\pi}\\cos 5t$",
+                            "$\\frac{4}{\\pi}\\cos 3t + \\frac{4}{\\pi}\\sin 5t$",
+                            "$\\frac{4}{\\pi}\\cos 3t - \\frac{4}{\\pi}\\sin 5t$",
+                            "$\\frac{4}{3\\pi}\\cos 3t - \\frac{4}{5\\pi}\\sin 5t$"
+                        ],
+                        correct: 2,
+                        explanation: "$\\frac{ds}{dt} = \\frac{4}{3\\pi}\\cos 3t(3) + \\frac{4}{5\\pi}(-\\sin 5t)(5) = \\frac{4}{\\pi}\\cos 3t - \\frac{4}{\\pi}\\sin 5t$."
+                    },
+                    {
+                        id: "2-5-8", type: "mcq",
+                        text: "إذا كانت $r = \\tan(2 - \\theta)$ فإن $\\frac{dr}{d\\theta}$ تساوي:",
+                        options: ["$\\sec^2(2 - \\theta)$", "$-\\sec^2(2 - \\theta)$", "$\\sec^2(\\theta + 2)$", "$\\sec(2 - \\theta)$"],
+                        correct: 1,
+                        explanation: "$\\frac{dr}{d\\theta} = \\sec^2(2 - \\theta)(-1) = -\\sec^2(2 - \\theta)$."
+                    }
+                ]
+            },
+            {
+                id: "2-6",
+                title: "2-6 المشتقات ذات الرتب العليا والاشتقاق الضمني",
+                questions: [
+                    {
+                        id: "2-6-1", type: "tf",
+                        text: "إذا كانت $y = \\frac{-x^3}{3} + \\frac{x^2}{2} + x$ فإن $\\frac{d^2y}{dx^2} = -2x$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "$\\frac{dy}{dx} = -x^2 + x + 1 \\Rightarrow \\frac{d^2y}{dx^2} = -2x + 1$ وليس $-2x$."
+                    },
+                    {
+                        id: "2-6-2", type: "tf",
+                        text: "إذا كانت $y = \\frac{-3x^4}{4} - \\frac{3x^2}{2} + 4x$ فإن $\\frac{d^3y}{dx^3} = -18x$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$y' = -3x^3 - 3x + 4 \\Rightarrow y'' = -9x^2 - 3 \\Rightarrow y''' = -18x$."
+                    },
+                    {
+                        id: "2-6-3", type: "tf",
+                        text: "معادلة المماس لمنحنى $x^2 - y^2 - x^2y = 7$ عند النقطة $(2, -1)$ هي $y = 4x - 9$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "بالاشتقاق الضمني: $2x - 2yy' - 2xy - x^2y' = 0 \\Rightarrow y' = \\frac{2x - 2xy}{2y + x^2}$، وعند $(2,-1)$: $m = \\frac{4 + 4}{-2 + 4} = 4$، والمعادلة: $y + 1 = 4(x - 2) \\Rightarrow y = 4x - 9$."
+                    },
+                    {
+                        id: "2-6-4", type: "mcq",
+                        text: "إذا كانت $f(x) = (1 + 6x)^{\\frac{2}{3}}$ فإن $f''(x)$ تساوي:",
+                        options: [
+                            "$\\frac{8}{27}(1 + 6x)^{-\\frac{4}{3}}$",
+                            "$8(1 + 6x)^{-\\frac{4}{3}}$",
+                            "$-8(1 + 6x)^{-\\frac{4}{3}}$",
+                            "$-64(1 + 6x)^{-\\frac{4}{3}}$"
+                        ],
+                        correct: 2,
+                        explanation: "$f'(x) = \\frac{2}{3}(1 + 6x)^{-\\frac{1}{3}}(6) = 4(1 + 6x)^{-\\frac{1}{3}}$، ثم $f''(x) = 4\\left(-\\frac{1}{3}\\right)(1 + 6x)^{-\\frac{4}{3}}(6) = -8(1 + 6x)^{-\\frac{4}{3}}$."
+                    },
+                    {
+                        id: "2-6-5", type: "mcq",
+                        text: "ميل الخط العمودي على المماس (الناظم) عند النقطة $A(3, 2)$ على منحنى $x^2 - y^2 - 2xy = -7$ هو:",
+                        options: ["$-5$", "$-\\frac{1}{5}$", "$\\frac{1}{5}$", "$5$"],
+                        correct: 0,
+                        explanation: "$2x - 2yy' - 2y - 2xy' = 0 \\Rightarrow y' = \\frac{x - y}{x + y}$، وعند $(3,2)$: $m = \\frac{3 - 2}{3 + 2} = \\frac{1}{5}$، فميل الناظم هو $-5$."
+                    },
+                    {
+                        id: "2-6-6", type: "mcq",
+                        text: "ميل المماس عند النقطة $A(1, 1)$ على منحنى $x^2 - 3y^2 + 2xy = 0$ هو:",
+                        options: ["$-1$", "$0$", "$1$", "$2$"],
+                        correct: 2,
+                        explanation: "$2x - 6yy' + 2y + 2xy' = 0 \\Rightarrow y' = \\frac{x + y}{3y - x}$، وعند $(1,1)$: $y' = \\frac{1 + 1}{3 - 1} = 1$."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        id: "u3",
+        badge: "الوحدة الثالثة",
+        title: "تطبيقات الاشتقاق",
+        subtitle: "الدروس من 3-1 إلى 3-5",
+        lessons: [
+            {
+                id: "3-1",
+                title: "3-1 القيم القصوى العظمى / الصغرى للدوال",
+                questions: [
+                    {
+                        id: "3-1-1", type: "tf",
+                        text: "إن الدالة $f(x) = -x^2 + 3$ لها قيمة عظمى مطلقة على $[-2, 1]$ تساوي $3$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "النقطة الحرجة $f'(x) = -2x = 0 \\Rightarrow x = 0 \\in [-2, 1]$، وبالمقارنة: $f(-2) = -1$، $f(0) = 3$، $f(1) = 2$، إذن القيمة العظمى المطلقة تساوي $3$."
+                    },
+                    {
+                        id: "3-1-2", type: "tf",
+                        text: "إن الدالة $f(x) = \\frac{1}{x - 1}$ لها قيمة صغرى مطلقة على $[0, 3]$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "الدالة غير متصلة عند $x = 1 \\in [0, 3]$ حيث $\\lim_{x \\to 1^-} f(x) = -\\infty$، لذا لا توجد قيمة صغرى مطلقة."
+                    },
+                    {
+                        id: "3-1-3", type: "tf",
+                        text: "للدالة $f(x) = |x|$ قيمة صغرى محلية عند $x = 0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$f(0) = 0 \\le f(x)$ لكل $x \\in \\mathbb{R}$، فهي قيمة صغرى محلية ومطلقة عند $x = 0$."
+                    },
+                    {
+                        id: "3-1-4", type: "tf",
+                        text: "القيمة العظمى المطلقة للدالة $f(x) = \\sin x$ على $[-\\pi, \\pi]$ هي $1$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "أكبر قيمة لدالة الجيب على الفترة $[-\\pi, \\pi]$ تتحقق عند $x = \\frac{\\pi}{2}$ وتساوي $\\sin\\left(\\frac{\\pi}{2}\\right) = 1$."
+                    },
+                    {
+                        id: "3-1-5", type: "mcq",
+                        text: "النقطة الحرجة للدالة $f(x) = x^2 - 6x + 5$ هي:",
+                        options: ["$(3, -4)$", "$(-3, 32)$", "$(0, 5)$", "$(1, 0)$"],
+                        correct: 0,
+                        explanation: "$f'(x) = 2x - 6 = 0 \\Rightarrow x = 3$، وبالتعويض $f(3) = 9 - 18 + 5 = -4$، فالنقطة الحرجة هي $(3, -4)$."
+                    },
+                    {
+                        id: "3-1-6", type: "mcq",
+                        text: "القيمة الصغرى المطلقة للدالة $f(x) = x^3 - 3x + 1$ على الفترة $[0, 2]$ هي:",
+                        options: ["$-1$", "$1$", "$3$", "$-3$"],
+                        correct: 0,
+                        explanation: "$f'(x) = 3x^2 - 3 = 0 \\Rightarrow x = \\pm 1$، نأخذ $x = 1 \\in [0, 2]$: $f(0) = 1$، $f(1) = -1$، $f(2) = 3$، فأصغر قيمة هي $-1$."
+                    },
+                    {
+                        id: "3-1-7", type: "mcq",
+                        text: "عدد النقاط الحرجة للدالة $f(x) = x^3 - 3x^2 + 3x - 1$ على $\\mathbb{R}$ هو:",
+                        options: ["$0$", "$1$", "$2$", "$3$"],
+                        correct: 1,
+                        explanation: "$f'(x) = 3x^2 - 6x + 3 = 3(x - 1)^2 = 0 \\Rightarrow x = 1$ فقط، إذن توجد نقطة حرجة واحدة هي $(1, 0)$."
+                    }
+                ]
+            },
+            {
+                id: "3-2",
+                title: "3-2 تزايد وتناقص الدوال",
+                questions: [
+                    {
+                        id: "3-2-1", type: "tf",
+                        text: "الدالة $f(x) = -x^3$ متناقصة تماماً على $\\mathbb{R}$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$f'(x) = -3x^2 \\le 0$ لكل $x \\in \\mathbb{R}$ وتساوي صفراً عند $x = 0$ فقط، فهي متناقصة تماماً على $\\mathbb{R}$."
+                    },
+                    {
+                        id: "3-2-2", type: "tf",
+                        text: "الدالة $f(x) = x^2 + 4x - 1$ متزايدة على $(-\\infty, -2)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "$f'(x) = 2x + 4 < 0$ عندما $x < -2$، فالدالة متناقصة على $(-\\infty, -2)$ ومتزايدة على $(-2, \\infty)$."
+                    },
+                    {
+                        id: "3-2-3", type: "mcq",
+                        text: "فترة تزايد الدالة $f(x) = x^3 - 3x^2$ هي:",
+                        options: [
+                            "$(-\\infty, 0) \\cup (2, \\infty)$",
+                            "$(0, 2)$",
+                            "$(-\\infty, 2)$",
+                            "$(0, \\infty)$"
+                        ],
+                        correct: 0,
+                        explanation: "$f'(x) = 3x^2 - 6x = 3x(x - 2) > 0$ عندما $x < 0$ أو $x > 2$، أي على $(-\\infty, 0) \\cup (2, \\infty)$."
+                    },
+                    {
+                        id: "3-2-4", type: "mcq",
+                        text: "إذا كانت $f'(x) = (x - 1)(x + 2)$ فإن للدالة $f$ قيمة عظمى محلية عند $x = $:",
+                        options: ["$-2$", "$1$", "$0$", "$2$"],
+                        correct: 0,
+                        explanation: "إشارة $f'(x)$ موجبة قبل $-2$ وسالبة بين $-2$ و $1$، فتتغير من موجب إلى سالب عند $x = -2$ وتكون عندها قيمة عظمى محلية."
+                    },
+                    {
+                        id: "3-2-5", type: "mcq",
+                        text: "إذا كانت $f$ متصلة على $[1, 4]$ وقابلة للاشتقاق على $(1, 4)$ بحيث $f(1) = 2$ و $f(4) = 8$، فإن قيمة $c$ التي تحقق نظرية القيمة المتوسطة للدالة $f(x) = x^2 - 3x + 4$ هي:",
+                        options: ["$2.5$", "$2$", "$3$", "$1.5$"],
+                        correct: 0,
+                        explanation: "$f'(c) = \\frac{f(4) - f(1)}{4 - 1} = \\frac{8 - 2}{3} = 2 \\Rightarrow 2c - 3 = 2 \\Rightarrow c = 2.5 \\in (1, 4)$."
+                    }
+                ]
+            },
+            {
+                id: "3-3",
+                title: "3-3 ربط المشتقتين الأولى والثانية بمنحنى الدالة",
+                questions: [
+                    {
+                        id: "3-3-1", type: "tf",
+                        text: "منحنى الدالة $f(x) = x^3 - 6x^2 + 9x + 1$ مقعر لأعلى على الفترة $(2, \\infty)$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$f'(x) = 3x^2 - 12x + 9 \\Rightarrow f''(x) = 6x - 12 > 0$ عندما $x > 2$، إذن المنحنى مقعر لأعلى على $(2, \\infty)$."
+                    },
+                    {
+                        id: "3-3-2", type: "tf",
+                        text: "إذا كانت $f'(c) = 0$ و $f''(c) < 0$ فإن للدالة $f$ قيمة صغرى محلية عند $x = c$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "باختبار المشتقة الثانية: عندما $f''(c) < 0$ يكون المنحنى مقعراً لأسفل وتكون للدالة قيمة عظمى محلية وليس صغرى."
+                    },
+                    {
+                        id: "3-3-3", type: "mcq",
+                        text: "نقطة الانعطاف لمنحنى الدالة $f(x) = x^3 - 3x^2 + 2$ هي:",
+                        options: ["$(1, 0)$", "$(0, 2)$", "$(2, -2)$", "$(-1, -2)$"],
+                        correct: 0,
+                        explanation: "$f''(x) = 6x - 6 = 0 \\Rightarrow x = 1$ وتتغير إشارة $f''$ حولها، و $f(1) = 1 - 3 + 2 = 0$، فالنقطة هي $(1, 0)$."
+                    },
+                    {
+                        id: "3-3-4", type: "mcq",
+                        text: "فترة التقعر لأسفل لمنحنى الدالة $f(x) = x^4 - 6x^2$ هي:",
+                        options: ["$(-1, 1)$", "$(-\\infty, -1)$", "$(1, \\infty)$", "$(-\\infty, 0)$"],
+                        correct: 0,
+                        explanation: "$f''(x) = 12x^2 - 12 = 12(x^2 - 1) < 0 \\Rightarrow x^2 < 1 \\Rightarrow x \\in (-1, 1)$."
+                    }
+                ]
+            },
+            {
+                id: "3-4",
+                title: "3-4 رسم بيان دوال كثيرات الحدود",
+                questions: [
+                    {
+                        id: "3-4-1", type: "tf",
+                        text: "الدالة $f(x) = x^4 - 2x^2 + 3$ متماثلة حول محور الصادات (دالة زوجية)",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$f(-x) = (-x)^4 - 2(-x)^2 + 3 = x^4 - 2x^2 + 3 = f(x)$، فهي زوجية ومتماثلة حول محور الصادات."
+                    },
+                    {
+                        id: "3-4-2", type: "mcq",
+                        text: "الشكل المقابل يمثل بيان كثيرة حدود من الدرجة الثالثة، العبارة الصحيحة هي:",
+                        svg: `<svg width="230" height="145" viewBox="0 0 230 145">
+                                <line x1="20" y1="75" x2="215" y2="75" stroke="#10243e" stroke-width="1.5"/>
+                                <line x1="115" y1="15" x2="115" y2="135" stroke="#10243e" stroke-width="1.5"/>
+                                <path d="M 45 125 C 75 15, 95 15, 115 75 C 135 135, 155 135, 185 25" fill="none" stroke="#c99e32" stroke-width="2.8"/>
+                                <circle cx="80" cy="40" r="3.5" fill="#16325c"/>
+                                <circle cx="150" cy="110" r="3.5" fill="#16325c"/>
+                                <text x="72" y="30" font-size="10" fill="#10243e">(-1,2)</text>
+                                <text x="142" y="125" font-size="10" fill="#10243e">(1,-2)</text>
+                              </svg>`,
+                        options: [
+                            "للدالة نقطة انعطاف عند $(0, 0)$",
+                            "الدالة متزايدة على $(-1, 1)$",
+                            "للدالة قيمة صغرى محلية عند $x = -1$",
+                            "المنحنى مقعر لأسفل على $(0, \\infty)$"
+                        ],
+                        correct: 0,
+                        explanation: "من التماثل حول نقطة الأصل يتغير التقعر من لأسفل على $(-\\infty, 0)$ إلى لأعلى على $(0, \\infty)$ فتكون $(0, 0)$ نقطة انعطاف."
+                    },
+                    {
+                        id: "3-4-3", type: "mcq",
+                        text: "سلوك طرفي بيان الدالة $f(x) = -2x^3 + 5x - 1$ عندما $x \\to \\infty$ هو:",
+                        options: ["$f(x) \\to -\\infty$", "$f(x) \\to \\infty$", "$f(x) \\to 0$", "$f(x) \\to -2$"],
+                        correct: 0,
+                        explanation: "$\\lim_{x \\to \\infty} (-2x^3 + 5x - 1) = \\lim_{x \\to \\infty} (-2x^3) = -\\infty$."
+                    }
+                ]
+            },
+            {
+                id: "3-5",
+                title: "3-5 تطبيقات على القيم القصوى",
+                questions: [
+                    {
+                        id: "3-5-1", type: "tf",
+                        text: "عددان موجبان مجموعهما $20$ فإن أكبر قيمة لحاصل ضربهما هي $100$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$P(x) = x(20 - x) = 20x - x^2 \\Rightarrow P'(x) = 20 - 2x = 0 \\Rightarrow x = 10$، وأكبر حاصل ضرب $10 \\times 10 = 100$."
+                    },
+                    {
+                        id: "3-5-2", type: "mcq",
+                        text: "محيط مستطيل $24\\text{ cm}$، فإن بعدي المستطيل اللذين يجعلان مساحته أكبر ما يمكن هما:",
+                        options: ["$6\\text{ cm}, 6\\text{ cm}$", "$8\\text{ cm}, 4\\text{ cm}$", "$10\\text{ cm}, 2\\text{ cm}$", "$7\\text{ cm}, 5\\text{ cm}$"],
+                        correct: 0,
+                        explanation: "$x + y = 12 \\Rightarrow A(x) = x(12 - x) \\Rightarrow A'(x) = 12 - 2x = 0 \\Rightarrow x = 6, y = 6$."
+                    },
+                    {
+                        id: "3-5-3", type: "mcq",
+                        text: "عدد حقيقي موجب إذا أضيف إلى معكوسه الضربي كان الناتج أصغر ما يمكن، فإن هذا العدد هو:",
+                        options: ["$1$", "$2$", "$\\frac{1}{2}$", "$4$"],
+                        correct: 0,
+                        explanation: "$f(x) = x + \\frac{1}{x} \\Rightarrow f'(x) = 1 - \\frac{1}{x^2} = 0 \\Rightarrow x^2 = 1$، وبما أن $x > 0$ فإن $x = 1$."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        id: "u4",
+        badge: "الوحدة الرابعة",
+        title: "الإحصاء",
+        subtitle: "الدرسان 4-1 و 4-2",
+        lessons: [
+            {
+                id: "4-1",
+                title: "4-1 التقدير",
+                questions: [
+                    {
+                        id: "4-1-1", type: "tf",
+                        text: "إذا كان حجم العينة $n = 64$ والانحراف المعياري للمجتمع $\\sigma = 16$، فإن هامش الخطأ عند مستوى ثقة $95\\%$ ($z_{\\alpha/2} = 1.96$) يساوي $3.92$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "$E = z_{\\alpha/2} \\cdot \\frac{\\sigma}{\\sqrt{n}} = 1.96 \\times \\frac{16}{\\sqrt{64}} = 1.96 \\times 2 = 3.92$."
+                    },
+                    {
+                        id: "4-1-2", type: "tf",
+                        text: "عند زيادة حجم العينة $n$ مع ثبات مستوى الثقة والانحراف المعياري فإن طول فترة الثقة يزداد",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 1,
+                        explanation: "هامش الخطأ $E$ يتناسب عكسياً مع $\\sqrt{n}$، فبزيادة حجم العينة يقل هامش الخطأ ويقصر طول فترة الثقة."
+                    },
+                    {
+                        id: "4-1-3", type: "mcq",
+                        text: "إذا كانت فترة الثقة للمتوسط الحسابي $\\mu$ هي $(18.4, 25.6)$ فإن المتوسط الحسابي للعينة $\\bar{x}$ يساوي:",
+                        options: ["$22$", "$3.6$", "$7.2$", "$21.5$"],
+                        correct: 0,
+                        explanation: "$\\bar{x} = \\frac{18.4 + 25.6}{2} = \\frac{44}{2} = 22$."
+                    },
+                    {
+                        id: "4-1-4", type: "mcq",
+                        text: "إذا كانت فترة الثقة للمتوسط الحسابي $\\mu$ هي $(42.5, 47.5)$ فإن هامش الخطأ $E$ يساوي:",
+                        options: ["$2.5$", "$5$", "$45$", "$1.25$"],
+                        correct: 0,
+                        explanation: "$E = \\frac{47.5 - 42.5}{2} = \\frac{5}{2} = 2.5$."
+                    },
+                    {
+                        id: "4-1-5", type: "mcq",
+                        text: "نستخدم توزيع $t$ بدلاً من التوزيع الطبيعي المعياري $Z$ لتقدير المتوسط الحسابي $\\mu$ عندما:",
+                        options: [
+                            "يكون $\\sigma$ غير معلوم وحجم العينة $n < 30$ (والمجتمع طبيعي)",
+                            "يكون $\\sigma$ معلوماً وحجم العينة $n > 30$",
+                            "يكون المجتمع غير طبيعي وحجم العينة $n = 10$",
+                            "يكون الانحراف المعياري للمجتمع معلوماً دائماً"
+                        ],
+                        correct: 0,
+                        explanation: "يُستخدم توزيع $t$ بدرجات حرية $df = n - 1$ عندما يكون الانحراف المعياري للمجتمع $\\sigma$ مجهولاً وحجم العينة صغيراً ($n < 30$)."
+                    }
+                ]
+            },
+            {
+                id: "4-2",
+                title: "4-2 اختبارات الفروض الإحصائية",
+                questions: [
+                    {
+                        id: "4-2-1", type: "tf",
+                        text: "في اختبار الفروض الإحصائية، الفرض العدمي $H_0$ يتضمن دائماً علامة المساواة ($=$)",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "الفرض العدمي $H_0: \\mu = \\mu_0$ يصاغ دائماً بصيغة المساواة، بينما الفرض البديل $H_1$ يأخذ إحدى الصيغ ($\\ne$ أو $>$ أو $<$)."
+                    },
+                    {
+                        id: "4-2-2", type: "tf",
+                        text: "إذا كانت قيمة مقياس الاختبار $z = 2.35$ وكانت القيمة الحرجة $z_{\\alpha/2} = 1.96$ في اختبار ذي طرفين فإننا نرفض الفرض العدمي $H_0$",
+                        options: ["صواب (a)", "خطأ (b)"],
+                        correct: 0,
+                        explanation: "بما أن $z = 2.35 > 1.96$ فإنها تقع في منطقة الرفض، لذا نرفض الفرض العدمي $H_0$ ونقبل الفرض البديل."
+                    },
+                    {
+                        id: "4-2-3", type: "mcq",
+                        text: "إذا كان الفرض البديل $H_1: \\mu \\ne 50$ ومستوى المعنوية $\\alpha = 0.05$، فإن القيم الحرجة لاختبار $Z$ هي:",
+                        options: ["$\\pm 1.96$", "$\\pm 1.645$", "$\\pm 2.58$", "$1.96$ فقط"],
+                        correct: 0,
+                        explanation: "الاختبار ذو طرفين ($\\ne$) عند مستوى معنوية $\\alpha = 0.05$ يقابله قيمتان حرجتان هما $\\pm 1.96$."
+                    },
+                    {
+                        id: "4-2-4", type: "mcq",
+                        text: "عينة عشوائية حجمها $n = 36$ ومتوسطها $\\bar{x} = 52$ من مجتمع انحرافه المعياري $\\sigma = 6$، لاختبار $H_0: \\mu = 50$ فإن قيمة مقياس الاختبار $z$ تساوي:",
+                        options: ["$2$", "$1$", "$-2$", "$0.33$"],
+                        correct: 0,
+                        explanation: "$z = \\frac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}} = \\frac{52 - 50}{6 / \\sqrt{36}} = \\frac{2}{1} = 2$."
+                    },
+                    {
+                        id: "4-2-5", type: "mcq",
+                        text: "إذا كان الفرض البديل $H_1: \\mu < 100$ ومستوى المعنوية $\\alpha = 0.05$ فإن منطقة الرفض لاختبار $Z$ هي:",
+                        options: ["$z < -1.645$", "$z > 1.645$", "$z < -1.96$", "$|z| > 1.96$"],
+                        correct: 0,
+                        explanation: "الاختبار ذو طرف أيسر ($<$) عند $\\alpha = 0.05$ تقابله قيمة حرجة $-1.645$ وتكون منطقة الرفض $z < -1.645$."
+                    }
+                ]
+            }
+        ]
+    }
+];
+
+let state = {
+    unitIdx: 0,
+    lessonIdx: 0,
+    qIdx: 0,
+    answers: JSON.parse(localStorage.getItem('mm_math12_answers') || '{}')
+};
+
+function updateScore() {
+    let score = 0;
+    CURRICULUM.forEach(u => u.lessons.forEach(l => l.questions.forEach(q => {
+        if (state.answers[q.id] === q.correct) score++;
+    })));
+    document.getElementById('scoreDisplay').textContent = score;
+}
+
+function renderUnits() {
+    const container = document.getElementById('unitsContainer');
+    container.innerHTML = CURRICULUM.map((u, idx) => {
+        let total = 0, solved = 0;
+        u.lessons.forEach(l => {
+            total += l.questions.length;
+            l.questions.forEach(q => { if (state.answers[q.id] !== undefined) solved++; });
+        });
+        const pct = total ? Math.round((solved / total) * 100) : 0;
+        return `
+            <div class="unit-card" onclick="openUnit(${idx})">
+                <div>
+                    <span class="unit-badge">${u.badge}</span>
+                    <h2>${u.title}</h2>
+                    <p>${u.subtitle} (${total} سؤال)</p>
+                </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;margin-bottom:5px;color:var(--navy-mid);">
+                        <span>الإنجاز</span>
+                        <span>${solved} / ${total}</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${pct}%"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    updateScore();
+}
+
+function showUnits() {
+    document.getElementById('unitsView').classList.remove('hidden');
+    document.getElementById('lessonsView').classList.add('hidden');
+    document.getElementById('quizView').classList.add('hidden');
+    renderUnits();
+}
+
+function openUnit(uIdx) {
+    state.unitIdx = uIdx;
+    const unit = CURRICULUM[uIdx];
+    document.getElementById('currentUnitTitle').textContent = `${unit.badge}: ${unit.title}`;
+    const container = document.getElementById('lessonsContainer');
+    container.innerHTML = unit.lessons.map((l, lIdx) => `
+        <div class="lesson-item" onclick="openLesson(${lIdx})">
+            <span class="lesson-title">${l.title}</span>
+            <span class="lesson-meta">${l.questions.length} أسئلة</span>
+        </div>
+    `).join('');
+    document.getElementById('unitsView').classList.add('hidden');
+    document.getElementById('lessonsView').classList.remove('hidden');
+    document.getElementById('quizView').classList.add('hidden');
+}
+
+function backToLessons() {
+    openUnit(state.unitIdx);
+}
+
+function openLesson(lIdx) {
+    const lesson = CURRICULUM[state.unitIdx].lessons[lIdx];
+    if (!lesson.questions.length) {
+        alert('سيتم إضافة أسئلة هذا الدرس في التحديث القادم!');
+        return;
+    }
+    state.lessonIdx = lIdx;
+    state.qIdx = 0;
+    document.getElementById('lessonsView').classList.add('hidden');
+    document.getElementById('quizView').classList.remove('hidden');
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const lesson = CURRICULUM[state.unitIdx].lessons[state.lessonIdx];
+    const q = lesson.questions[state.qIdx];
+    const userAns = state.answers[q.id];
+
+    document.getElementById('currentLessonTitle').textContent = lesson.title;
+    document.getElementById('qCounter').textContent = `سؤال ${state.qIdx + 1} من ${lesson.questions.length}`;
+    document.getElementById('qTypeBadge').textContent = q.type === 'tf' ? 'صواب / خطأ' : 'اختيار من متعدد';
+    document.getElementById('qText').innerHTML = q.text;
+
+    const svgEl = document.getElementById('qSvg');
+    if (q.svg) {
+        svgEl.innerHTML = q.svg;
+        svgEl.classList.remove('hidden');
+    } else {
+        svgEl.classList.add('hidden');
+    }
+
+    const optContainer = document.getElementById('optionsContainer');
+    optContainer.innerHTML = q.options.map((opt, idx) => {
+        let cls = 'option-btn';
+        let disabled = '';
+        if (userAns !== undefined) {
+            disabled = 'disabled';
+            if (idx === q.correct) cls += ' correct';
+            else if (idx === userAns) cls += ' wrong';
+        }
+        return `<button class="${cls}" ${disabled} onclick="selectAnswer(${idx})">${opt}</button>`;
+    }).join('');
+
+    const expBox = document.getElementById('explanationBox');
+    if (userAns !== undefined) {
+        document.getElementById('explanationText').innerHTML = q.explanation;
+        expBox.classList.add('show');
+    } else {
+        expBox.classList.remove('show');
+    }
+
+    document.getElementById('prevBtn').disabled = state.qIdx === 0;
+    document.getElementById('nextBtn').disabled = state.qIdx === lesson.questions.length - 1;
+
+    if (window.MathJax) MathJax.typesetPromise();
+}
+
+function selectAnswer(idx) {
+    const lesson = CURRICULUM[state.unitIdx].lessons[state.lessonIdx];
+    const q = lesson.questions[state.qIdx];
+    state.answers[q.id] = idx;
+    localStorage.setItem('mm_math12_answers', JSON.stringify(state.answers));
+    updateScore();
+    renderQuestion();
+}
+
+function prevQuestion() {
+    if (state.qIdx > 0) {
+        state.qIdx--;
+        renderQuestion();
+    }
+}
+
+function nextQuestion() {
+    const lesson = CURRICULUM[state.unitIdx].lessons[state.lessonIdx];
+    if (state.qIdx < lesson.questions.length - 1) {
+        state.qIdx++;
+        renderQuestion();
+    }
+}
+
+/* رسم خلفية المنحنيات الرياضية المتحركة */
+const canvas = document.getElementById('mathBg');
+const ctx = canvas.getContext('2d');
+let t = 0;
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function animateCurves() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1;
+    const step = 60;
+    for (let x = 0; x < canvas.width; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(201, 158, 50, 0.45)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x += 4) {
+        const y = canvas.height * 0.5 + Math.sin(x * 0.008 + t) * 70 * Math.cos(x * 0.003 - t * 0.5);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    t += 0.015;
+    requestAnimationFrame(animateCurves);
+}
+animateCurves();
+
+renderUnits();
+</script>
+</body>
+</html>
